@@ -1,0 +1,39 @@
+"""python -m app.cli init-db | seed-demo | create-admin <email> [password]"""
+import getpass
+import sys
+
+from sqlalchemy import select
+
+from . import models as m
+from .config import settings
+from .db import Base, SessionLocal, engine
+from .security import hash_password
+from .seed import seed_demo, seed_reference
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        if cmd == "init-db":
+            seed_reference(db)
+            print("Schema created; compatibility rules and default weights seeded.")
+        elif cmd == "seed-demo":
+            seed_reference(db)
+            print(f"Demo components added: {seed_demo(db)} (DEMO DATA: unreviewed specs, placeholder prices)")
+        elif cmd == "create-admin":
+            email = sys.argv[2] if len(sys.argv) > 2 else settings.admin_email
+            pw = sys.argv[3] if len(sys.argv) > 3 else (settings.admin_password or getpass.getpass("Password: "))
+            if not email or len(pw) < 10:
+                sys.exit("Need an email and a password of at least 10 characters.")
+            if db.scalar(select(m.User).where(m.User.email == email)):
+                sys.exit("User exists.")
+            db.add(m.User(email=email, password_hash=hash_password(pw), role="admin"))
+            db.commit()
+            print("Admin created.")
+        else:
+            sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()
