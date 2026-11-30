@@ -24,6 +24,15 @@ export function Notice({ kind = "info", children }: { kind?: "info" | "warn" | "
   return <div role={kind === "error" ? "alert" : undefined} className={`rounded-xl px-4 py-3 text-sm ${cls}`}>{children}</div>;
 }
 
+export function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-bad">
+      <span>{message}</span>
+      <button type="button" className="btn-ghost !border-red-200 bg-white !px-4 !py-1.5 text-sm" onClick={onRetry}>Try again</button>
+    </div>
+  );
+}
+
 export function Skeleton({ className = "h-24" }: { className?: string }) { return <div className={`skeleton ${className}`} aria-hidden />; }
 
 export function DemoBanner() {

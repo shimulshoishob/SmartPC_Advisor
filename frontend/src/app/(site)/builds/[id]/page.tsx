@@ -4,7 +4,9 @@ import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, API, post, store } from "@/lib/api";
 import { bdt, CATEGORY_LABEL, fmtDate, ORDER, spec } from "@/lib/format";
-import { CompatBadge, Notice, PriceLine, ScoreBar, Skeleton } from "@/components/ui";
+import { CompatBadge, ErrorState, Notice, PriceLine, ScoreBar, Skeleton } from "@/components/ui";
+import { PartThumb } from "@/components/PartThumb";
+import { useApi } from "@/lib/useApi";
 
 const Delta = ({ v, money, unit = "", invert }: { v: number; money?: boolean; unit?: string; invert?: boolean }) => {
   if (Math.abs(v) < 0.005) return <span className="text-muted">no change</span>;
@@ -15,14 +17,15 @@ const Delta = ({ v, money, unit = "", invert }: { v: number; money?: boolean; un
 export default function BuildPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
-  const [b, setB] = useState<any>(null);
+  const { data: b, error: loadError, reload } = useApi<any>(`/api/builds/${id}`);
+  const { data: catalog } = useApi<any>("/api/components?page_size=100");
   const [err, setErr] = useState("");
   const [picker, setPicker] = useState<{ cat: string; list: any[] } | null>(null);
   const [swap, setSwap] = useState<any>(null);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => { api(`/api/builds/${id}`).then(setB).catch((e) => setErr(e.message)); setSaved(store.saved().includes(id)); }, [id]);
+  useEffect(() => { setSaved(store.saved().includes(id)); }, [id]);
 
   async function openPicker(cat: string) {
     try { const cur = b.components[cat]; const list = await api(`/api/components/${cur.id}/alternatives`); setPicker({ cat, list }); setSwap(null); setTimeout(() => document.getElementById("picker")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); } catch (e: any) { setErr(e.message); }
@@ -31,8 +34,8 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
     try { const r = await post(`/api/builds/${id}/swap`, { category: picker!.cat, component_id: cid }); setSwap(r); setPicker(null); setTimeout(() => document.getElementById("swap-result")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60); } catch (e: any) { setErr(e.message); }
   }
 
-  if (err && !b) return <div className="py-20"><Notice kind="error">{err}</Notice></div>;
-  if (!b) return <div className="space-y-4 py-12"><Skeleton className="h-12 w-1/2" /><Skeleton className="h-64" /></div>;
+  if (loadError) return <div className="py-20"><ErrorState message={loadError} onRetry={reload} /></div>;
+  if (!b || b.id !== id) return <div className="space-y-4 py-12"><Skeleton className="h-12 w-1/2" /><Skeleton className="h-64" /></div>;
   const stale = Object.values<any>(b.components).some((c) => c.price_recorded_at && Date.now() - new Date(c.price_recorded_at).getTime() > 30 * 86400000);
   const demo = Object.values<any>(b.components).some((c) => c.price_is_demo);
   const missing = b.compatibility.findings.filter((f: any) => f.status !== "ok");
@@ -88,13 +91,14 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
             const c = b.components[cat];
             return (
               <div key={cat} className="p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="flex flex-wrap items-start gap-4">
+                  <PartThumb category={cat} brand={c.brand} part={catalog?.items.find((p: any) => p.id === c.id)} />
+                  <div className="min-w-0 flex-1">
                     <div className="meta">{CATEGORY_LABEL[cat]}</div>
                     <Link href={`/components/${c.id}`} className="text-lg font-semibold hover:text-accent">{c.name}</Link>
                     <div className="meta">{c.brand}</div>
                   </div>
-                  <div className="text-right"><div className="text-lg font-semibold tabular-nums">{bdt(c.price)}</div><button className="text-sm text-accent" onClick={() => openPicker(cat)}>Replace</button></div>
+                  <div className="ml-auto text-right"><div className="text-lg font-semibold tabular-nums">{bdt(c.price)}</div><button className="text-sm text-accent" onClick={() => openPicker(cat)}>Replace</button></div>
                 </div>
                 <PriceLine recorded={fmtDate(c.price_recorded_at)} source={c.price_source} demo={c.price_is_demo} />
                 <p className="mt-2 text-sm text-muted">{Object.entries(c.specs).slice(0, 5).map(([k, v]) => spec(k, v).join(": ")).join(" · ")}</p>

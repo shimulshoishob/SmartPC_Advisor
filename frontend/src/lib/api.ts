@@ -1,17 +1,41 @@
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-/** Uploaded images are served by the backend; other image paths are used as they are. */
-export const imageSrc = (url: string) => (url.startsWith("/uploads/") ? API + url : url);
+/** Uploaded images are served by the backend, which can resize them; other image paths are used as they are. */
+export const imageSrc = (url: string, width?: 160 | 640 | 1280) =>
+  url.startsWith("/uploads/") ? API + url + (width ? `?w=${width}` : "") : url;
+
+const TIMEOUT_MS = 20_000;
+const RETRY_DELAYS_MS = [400, 1500];
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Reading requests are safe to repeat, so they are retried while the server is briefly unavailable
+ *  (for example while it restarts). Requests that change data are sent once. */
+async function send(path: string, init: RequestInit): Promise<Response> {
+  const delays = !init.method || init.method === "GET" ? RETRY_DELAYS_MS : [];
+  for (let attempt = 0; ; attempt++) {
+    const timeout = new AbortController();
+    const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+    const cancel = () => timeout.abort();
+    init.signal?.addEventListener("abort", cancel);
+    try {
+      const r = await fetch(API + path, { ...init, signal: timeout.signal });
+      if (![502, 503, 504].includes(r.status) || attempt >= delays.length) return r;
+    } catch {
+      if (init.signal?.aborted) throw new DOMException("Cancelled", "AbortError");
+      if (timeout.signal.aborted) throw new Error("The server took too long to answer. Please try again.");
+      if (attempt >= delays.length) throw new Error("Cannot reach the SmartPC_Advisor server. Is the backend running?");
+    } finally {
+      clearTimeout(timer);
+      init.signal?.removeEventListener("abort", cancel);
+    }
+    await pause(delays[attempt]);
+  }
+}
 
 export async function api<T = any>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
-  const headers: Record<string, string> = { "Content-Type": "application/json", ...(init.headers as any) };
+  const headers: Record<string, string> = { ...(init.body ? { "Content-Type": "application/json" } : {}), ...(init.headers as any) };
   if (token) headers.Authorization = `Bearer ${token}`;
-  let r: Response;
-  try {
-    r = await fetch(API + path, { ...init, headers });
-  } catch {
-    throw new Error("Cannot reach the SmartPC_Advisor server. Is the backend running?");
-  }
+  const r = await send(path, { ...init, headers });
   if (!r.ok) {
     let msg = r.statusText;
     try {

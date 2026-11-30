@@ -4,6 +4,7 @@
 !.env.example
 backend/.venv/
 backend/*.db
+backend/*.db-*
 backend/uploads/
 backend/test_uploads/
 __pycache__/

@@ -11,8 +11,8 @@ The system uses a **rule-based recommendation and scoring approach instead of AI
 
 | | |
 |---|---|
-| Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 77 automated tests passing** |
-| Frontend | Next.js 15 + React 19 + TypeScript + Tailwind — **builds, 3 unit tests passing; core flow verified manually in a browser** |
+| Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 84 automated tests passing** |
+| Frontend | Next.js 15 + React 19 + TypeScript + Tailwind — **builds, 7 unit tests passing; core flow verified manually in a browser** |
 | Database | SQLite for local dev, PostgreSQL via `DATABASE_URL` (**PostgreSQL not exercised in this environment**) |
 | Catalog | **Demo only.** ~50 parts with *unreviewed* specs and *placeholder* prices. See "Data honesty" below |
 
@@ -25,6 +25,8 @@ Run everything with one command from the project folder (installs on first run, 
 ```bash
 python3 run.py
 ```
+
+For a demo or presentation, `python3 run.py --prod` builds the frontend first and then serves much faster pages (code edits are not picked up until you restart).
 
 Or start each part manually:
 
@@ -49,7 +51,7 @@ npm run dev                      # http://localhost:3000
 Tests and measurements:
 
 ```bash
-cd backend && PYTHONPATH=. pytest -q          # 77 tests
+cd backend && PYTHONPATH=. pytest -q          # 84 tests
 cd backend && PYTHONPATH=. python scripts/bench.py   # recommendation latency on a 300-part synthetic catalog
 cd frontend && npm test                       # vitest
 cd frontend && npx playwright install chromium && npm run build && npm start & npm run e2e   # needs backend running
@@ -167,13 +169,15 @@ bcrypt password hashing · JWT bearer auth with DB role re-check · all admin ro
 
 ## Measured / not measured
 
-* **Measured:** recommendation latency on a 300-part *synthetic* in-memory catalog (`scripts/bench.py`): median 0.05–0.29 s, max 0.57 s on a dev laptop (single process). 77 backend tests pass.
+* **Measured:** recommendation latency on a 300-part *synthetic* in-memory catalog (`scripts/bench.py`): median 0.05–0.29 s, max 0.57 s on a dev laptop (single process). 84 backend tests pass.
 * **Not measured:** initial page load, 50-user concurrency, PostgreSQL behaviour, mobile layout on real devices. Playwright specs exist in `frontend/e2e/` but **were not run** (browsers not installed).
 
 ## Not implemented / remaining
 
 * Admin UI covers dashboard, component images, data-quality list, verify, price entry, scoring weights, rule toggles, audit log. **Component/source/benchmark creation is API-only** (no forms).
 * Bulk import: `cd backend && python -m app.cli import-images ../component_images` adds the photos in that folder (see its `manifest.json` and `skip.txt`); running it again adds nothing twice.
+* Resized copies of photos are made on first view in `backend/uploads/resized/` and can be deleted at any time.
+* SQLite runs in WAL mode: to back it up while the app is running, use `sqlite3 smartpc.db ".backup copy.db"` rather than copying the file.
 * Uploaded images are stored in `backend/uploads/` (ignored by git, set `UPLOAD_DIR` to change); back them up with the database.
 * No real data: Bangladesh retailer prices, verified specs, benchmark imports, price history (needs permitted feeds/imports).
 * No user accounts (saved builds are per-browser). No Bangla UI (English only; strings are not yet externalised). No budget-increase "what changes" table beyond the minimum-budget diagnosis.

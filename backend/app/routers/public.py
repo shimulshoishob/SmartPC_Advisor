@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -145,14 +146,29 @@ def _persist(db, snap, req, name, wv) -> m.Build:
     return b
 
 
+_minimums: dict[str, float | None] = {}
+
+
+def _cheapest_total(workload: str, cat: list, weights: dict, rules: dict) -> float | None:
+    """Searching every combination is slow, so the answer is remembered. The key covers every input,
+    so any change to parts, prices, rules or weights is picked up on the next request."""
+    key = hashlib.sha256(repr((workload, cat, weights, rules, settings.allow_unverified)).encode()).hexdigest()
+    if key not in _minimums:
+        req = {"budget": 10_000_000, "primary": workload, "resolution": "1080p", "preferences": {}}
+        cheap = recommender.cheapest_valid(cat, req, weights, rules, settings.allow_unverified)
+        if len(_minimums) >= 64:
+            _minimums.clear()
+        _minimums[key] = float(cheap["total"]) if cheap else None
+    return _minimums[key]
+
+
 @router.get("/recommendations/minimum-budget")
 def minimum_budget(workload: str = "general", db: Session = Depends(get_db)):
     from ..schemas import Workload  # noqa
     cat = svc.load_catalog(db)
     weights, _ = svc.active_weights(db)
-    req = {"budget": 10_000_000, "primary": workload, "resolution": "1080p", "preferences": {}}
-    cheap = recommender.cheapest_valid(cat, req, weights, svc.rules_map(db), settings.allow_unverified)
-    return {"workload": workload, "minimum_budget": float(cheap["total"]) if cheap else None}
+    minimum = _cheapest_total(workload, cat, weights, svc.rules_map(db))
+    return {"workload": workload, "minimum_budget": minimum}
 
 
 @router.post("/recommendations")

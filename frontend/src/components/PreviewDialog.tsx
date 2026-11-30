@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { SLIDE_MS, prefersReducedMotion } from "@/lib/slideshow";
 
 /** Large view of a component's photos, changing automatically. Esc or a click outside closes it. */
-export function PreviewDialog({ name, slides, start, onClose, children }: { name: string; slides: string[]; start: number; onClose: () => void; children?: React.ReactNode }) {
+export function PreviewDialog({ name, slides, thumbs = slides, start, onClose, children }: { name: string; slides: string[]; thumbs?: string[]; start: number; onClose: () => void; children?: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(start);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
@@ -42,7 +42,7 @@ export function PreviewDialog({ name, slides, start, onClose, children }: { name
             {slides.map((s, i) => (
               <button key={s} type="button" aria-label={`Show photo ${i + 1}`} aria-pressed={i === index} onClick={() => setIndex(i)}
                 className={`h-14 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-surface ${i === index ? "border-accent" : "border-transparent"}`}>
-                <img src={s} alt="" className="h-full w-full object-contain" />
+                <img src={thumbs[i]} alt="" className="h-full w-full object-contain" />
               </button>
             ))}
           </div>

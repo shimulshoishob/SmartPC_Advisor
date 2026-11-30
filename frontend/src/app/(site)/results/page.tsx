@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { API, store } from "@/lib/api";
 import { bdt, CATEGORY_LABEL } from "@/lib/format";
-import { CompatBadge, Notice, ScoreBar } from "@/components/ui";
+import { CompatBadge, Notice, ScoreBar, Skeleton } from "@/components/ui";
 
 export default function Results() {
   const router = useRouter();
@@ -18,7 +18,7 @@ export default function Results() {
     setSaved(store.saved()); setCmp(store.compare());
   }, [router]);
 
-  if (!res) return <div className="py-20 text-center text-muted">Loading…</div>;
+  if (!res) return <div className="grid gap-5 py-12 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-[32rem]" />)}</div>;
   const req = res.requirement;
   const share = async (id: string) => {
     const url = `${location.origin}/builds/${id}`;
@@ -47,7 +47,7 @@ export default function Results() {
 
       <div className="mt-8 grid gap-5 lg:grid-cols-3">
         {res.builds.map((b: any) => (
-          <article key={b.id} className="card flex flex-col">
+          <article key={b.id} className="card card-hover flex flex-col">
             <div className="text-sm font-medium text-accent">{b.label}</div>
             <h2 className="mt-1 text-lg font-semibold">{b.components.cpu.name}{b.components.gpu ? ` + ${b.components.gpu.name.replace(/ \(reference spec\)/, "")}` : ""}</h2>
             <div className="mt-4 text-3xl font-semibold tabular-nums">{bdt(b.total_price)}</div>

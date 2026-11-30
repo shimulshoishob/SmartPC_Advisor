@@ -1,26 +1,28 @@
 "use client";
-import { use, useEffect, useState } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { api } from "@/lib/api";
+import Link from "next/link";
+import { use } from "react";
+import dynamic from "next/dynamic";
+import { useApi } from "@/lib/useApi";
 import { bdt, CATEGORY_LABEL, fmtDate, spec } from "@/lib/format";
-import { Notice, PriceLine, Skeleton } from "@/components/ui";
+import { ErrorState, Notice, PriceLine, Skeleton } from "@/components/ui";
 import { ComponentImage } from "@/components/ComponentImage";
+
+// the chart library is large and only needed when there is a price history to draw
+const PriceChart = dynamic(() => import("@/components/PriceChart"), { ssr: false, loading: () => <Skeleton className="h-full" /> });
 
 export default function Detail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const [c, setC] = useState<any>(null);
-  const [h, setH] = useState<any>(null);
-  const [err, setErr] = useState("");
-  useEffect(() => { api(`/api/components/${id}`).then(setC).catch((e) => setErr(e.message)); api(`/api/components/${id}/prices`).then(setH).catch(() => {}); }, [id]);
-  if (err) return <div className="py-20"><Notice kind="error">{err}</Notice></div>;
-  if (!c) return <div className="py-12"><Skeleton className="h-64" /></div>;
+  const { data: c, error, reload } = useApi<any>(`/api/components/${id}`);
+  const { data: h } = useApi<any>(`/api/components/${id}/prices`);
+  if (error) return <div className="py-20"><ErrorState message={error} onRetry={reload} /></div>;
+  if (!c || String(c.id) !== id) return <div className="py-12"><Skeleton className="h-96" /></div>;
   const p = c.price_info;
   return (
     <div className="py-12">
-      <div className="meta">{CATEGORY_LABEL[c.category]} · {c.brand}</div>
+      <nav aria-label="Breadcrumb" className="meta"><Link href={`/components?category=${c.category}`} className="text-accent hover:underline">← {CATEGORY_LABEL[c.category]}</Link> · {c.brand}</nav>
       <h1 className="h2 mt-1">{c.model}</h1>
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <section className="card">
+        <section className="card order-last min-w-0 lg:order-none">
           <h2 className="text-xl font-semibold">Specifications</h2>
           {!c.verified && <div className="mt-3"><Notice kind="warn">These specifications have not yet been verified by an administrator against the manufacturer source.</Notice></div>}
           <dl className="mt-4 divide-y divide-line text-sm">
@@ -28,7 +30,7 @@ export default function Detail({ params }: { params: Promise<{ id: string }> }) 
           </dl>
           <p className="meta mt-3">Only specifications with recorded data are shown.</p>
         </section>
-        <section className="card">
+        <section className="card min-w-0">
           <ComponentImage key={c.id} category={c.category} brand={c.brand} name={c.name} images={c.images} url={c.image_url} className="h-64" creditLinks gallery />
           <h2 className="text-xl font-semibold">Price</h2>
           {p ? <><div className="mt-3 text-3xl font-semibold tabular-nums">{bdt(p.amount)}</div>
@@ -38,7 +40,7 @@ export default function Detail({ params }: { params: Promise<{ id: string }> }) 
           <h3 className="mt-6 font-medium">Price history</h3>
           {h && h.sufficient_history ? (
             <div className="mt-2 h-48" role="img" aria-label="Recorded price history">
-              <ResponsiveContainer><LineChart data={h.records.map((r: any) => ({ d: fmtDate(r.recorded_at), v: r.amount }))}><CartesianGrid stroke="#e5e5ea" vertical={false} /><XAxis dataKey="d" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} width={60} domain={["auto", "auto"]} /><Tooltip formatter={(v: any) => bdt(Number(v))} /><Line type="monotone" dataKey="v" stroke="#0071e3" strokeWidth={2} dot /></LineChart></ResponsiveContainer>
+              <PriceChart records={h.records} />
             </div>
           ) : <p className="mt-1 text-sm text-muted">Not enough recorded prices to show a trend (at least two needed). We never create artificial history.</p>}
           {h?.records?.length > 0 && <ul className="mt-3 text-sm text-muted">{h.records.map((r: any, i: number) => <li key={i}>{fmtDate(r.recorded_at)} · {bdt(r.amount)} · {r.source}{r.outdated ? " (marked outdated)" : ""}</li>)}</ul>}

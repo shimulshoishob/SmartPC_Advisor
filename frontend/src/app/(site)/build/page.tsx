@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { api, post } from "@/lib/api";
+import { post } from "@/lib/api";
+import { useApi } from "@/lib/useApi";
 import { bdt, WORKLOADS } from "@/lib/format";
 import { Notice } from "@/components/ui";
 
@@ -31,7 +32,6 @@ export default function BuildPage() {
   const [resolution, setResolution] = useState("1080p");
   const [detail, setDetail] = useState("");
   const [prefs, setPrefs] = useState<any>({ cpu_brand: "any", gpu_brand: "any", wifi: false, rgb: null, case_size: "any", upgrade_priority: false, storage_gb: null });
-  const [minBudget, setMinBudget] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -39,9 +39,7 @@ export default function BuildPage() {
   const budgetErr = !budgetText.trim() || Number.isNaN(budget) ? "Enter a number, for example 80000."
     : budget < MIN_INPUT ? `The minimum accepted amount is ${bdt(MIN_INPUT)}.` : budget > MAX_INPUT ? `The maximum accepted amount is ${bdt(MAX_INPUT)}.` : "";
 
-  useEffect(() => {
-    api(`/api/recommendations/minimum-budget?workload=${primary || "general"}`).then((r) => setMinBudget(r.minimum_budget)).catch(() => setMinBudget(null));
-  }, [primary]);
+  const minBudget: number | null = useApi<any>(`/api/recommendations/minimum-budget?workload=${primary || "general"}`).data?.minimum_budget ?? null;
 
   async function generate() {
     setBusy(true); setErr("");

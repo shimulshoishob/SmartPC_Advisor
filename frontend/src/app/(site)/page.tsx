@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PartArt } from "@/components/PartArt";
 
 const STEPS = [
   ["1", "Set your budget", "Enter an amount in Taka. We tell you honestly if it is not enough."],
@@ -27,19 +28,23 @@ const FAQ = [
 export default function Home() {
   return (
     <>
-      <section className="py-20 text-center sm:py-28">
-        <p className="text-sm font-medium text-accent">Build Smarter. Spend Better.</p>
-        <h1 className="h1 mx-auto mt-4 max-w-3xl">Your Perfect PC Starts Here.</h1>
+      <section className="relative py-16 text-center sm:py-24">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 -z-10 mx-auto h-80 max-w-3xl rounded-full bg-accent/10 blur-3xl" />
+        <p className="inline-block rounded-full border border-accent/20 bg-accent/5 px-4 py-1 text-sm font-medium text-accent">Build Smarter. Spend Better.</p>
+        <h1 className="h1 mx-auto mt-6 max-w-3xl">Your Perfect PC Starts Here.</h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted">
           Choose your budget. Tell us what you need. Get a compatible PC build with transparent pricing and expert-backed recommendations.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/build" className="btn-primary text-base">Build My PC</Link>
-          <Link href="/components" className="btn-ghost text-base">Explore Components</Link>
+          <Link href="/build" className="btn-primary !px-7 !py-3 text-base">Build My PC</Link>
+          <Link href="/components" className="btn-ghost bg-white !px-7 !py-3 text-base">Explore Components</Link>
         </div>
         <nav className="mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Browse components by type">
           {PARTS.map(([id, label]) => (
-            <Link key={id} href={`/components?category=${id}`} className="rounded-xl border border-line bg-surface px-3 py-5 text-sm text-muted transition hover:border-accent hover:text-accent">{label}</Link>
+            <Link key={id} href={`/components?category=${id}`} className="card card-hover group !p-3 hover:!border-accent">
+              <PartArt category={id} className="mx-auto h-20 w-full transition duration-200 group-hover:scale-105" />
+              <span className="mt-1 block text-sm font-medium group-hover:text-accent">{label}</span>
+            </Link>
           ))}
         </nav>
       </section>
@@ -48,7 +53,7 @@ export default function Home() {
         <h2 className="h2 text-center">Three steps. That’s it.</h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
           {STEPS.map(([n, t, d]) => (
-            <div key={n} className="card"><div className="text-sm font-medium text-accent">Step {n}</div><h3 className="mt-2 text-xl font-semibold">{t}</h3><p className="mt-2 text-muted">{d}</p></div>
+            <div key={n} className="card card-hover"><div className="grid h-9 w-9 place-items-center rounded-full bg-accent text-sm font-semibold text-white"><span className="sr-only">Step </span>{n}</div><h3 className="mt-4 text-xl font-semibold">{t}</h3><p className="mt-2 text-muted">{d}</p></div>
           ))}
         </div>
       </section>
@@ -56,13 +61,13 @@ export default function Home() {
       <section className="py-16">
         <h2 className="h2 text-center">Why SmartPC_Advisor?</h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(([t, d]) => <div key={t} className="card"><h3 className="font-semibold">{t}</h3><p className="mt-2 text-sm text-muted">{d}</p></div>)}
+          {FEATURES.map(([t, d]) => <div key={t} className="card card-hover"><h3 className="font-semibold">{t}</h3><p className="mt-2 text-sm text-muted">{d}</p></div>)}
         </div>
       </section>
 
       <section className="py-16">
         <h2 className="h2 text-center">Questions</h2>
-        <div className="mx-auto mt-8 max-w-2xl divide-y divide-line">
+        <div className="card mx-auto mt-8 max-w-2xl divide-y divide-line !py-2">
           {FAQ.map(([q, a]) => (
             <details key={q} className="py-4"><summary className="cursor-pointer font-medium">{q}</summary><p className="mt-2 text-muted">{a}</p></details>
           ))}

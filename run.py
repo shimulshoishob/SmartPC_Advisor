@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Run the whole SmartPC Advisor project (backend + frontend) with one command.
 
-    python3 run.py
+    python3 run.py           # development: reloads when you edit the code
+    python3 run.py --prod    # much faster pages: builds the frontend first (use for demos)
 
 First run installs everything; later runs start straight away. Ctrl+C stops both.
+Add --no-browser to leave the browser closed.
 """
 import os
 import secrets
@@ -147,6 +149,10 @@ def main():
     check_ports()
     setup_backend()
     setup_frontend(npm)
+    prod = "--prod" in sys.argv
+    if prod:
+        log("Building the frontend for production (about a minute)...")
+        step([npm, "run", "build"], FRONTEND)
 
     def interrupt(*_):
         raise KeyboardInterrupt
@@ -159,8 +165,9 @@ def main():
     code = 0
     try:
         log("Starting backend and frontend...")
-        procs.append(start("backend", [VENV_PY, "-m", "uvicorn", "app.main:app", "--reload", "--port", str(BACKEND_PORT)], BACKEND))
-        procs.append(start("frontend", [npm, "run", "dev"], FRONTEND))
+        server = [VENV_PY, "-m", "uvicorn", "app.main:app", "--port", str(BACKEND_PORT)]
+        procs.append(start("backend", server if prod else server + ["--reload"], BACKEND))
+        procs.append(start("frontend", [npm, "run", "start" if prod else "dev"], FRONTEND))
 
         if wait_for(f"{BACKEND_URL}/api/health", procs) and wait_for(FRONTEND_URL, procs):
             log(f"Ready!  App: {FRONTEND_URL}   API docs: {BACKEND_URL}/docs   (Ctrl+C to stop)")

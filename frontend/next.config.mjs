@@ -4,5 +4,6 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 /** @type {import('next').NextConfig} */
 export default {
   reactStrictMode: true,
+  poweredByHeader: false,
   webpack(config) { config.resolve.alias["@"] = path.join(root, "src"); return config; },
 };

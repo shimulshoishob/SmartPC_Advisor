@@ -74,7 +74,7 @@ export function ImageManager({ token, onChange }: { token: string; onChange: () 
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {images.map((img, i) => (
               <li key={img.id} className="rounded-xl border border-line p-2">
-                <img src={imageSrc(img.url)} alt={`${current.name}, image ${i + 1}`} className="h-28 w-full rounded-lg bg-surface object-contain" />
+                <img src={imageSrc(img.url, 640)} loading="lazy" alt={`${current.name}, image ${i + 1}`} className="h-28 w-full rounded-lg bg-surface object-contain" />
                 <div className="mt-2 flex items-center justify-between gap-2 text-sm">
                   {i === 0 ? <span className="font-medium text-ok">Main</span> : <button type="button" className="text-accent disabled:opacity-50" disabled={busy} onClick={() => makeMain(img.id)}>Make main</button>}
                   <button type="button" className="text-bad disabled:opacity-50" disabled={busy} onClick={() => remove(img.id)}>Remove</button>
