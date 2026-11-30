@@ -1,0 +1,496 @@
+[
+  {
+    "id": 1,
+    "category": "CPU",
+    "name": "AMD Ryzen 5 5600",
+    "count": 5,
+    "files": [
+      "component_images/01_AMD_Ryzen_5_5600/01.jpg",
+      "component_images/01_AMD_Ryzen_5_5600/02.jpg",
+      "component_images/01_AMD_Ryzen_5_5600/03.jpg",
+      "component_images/01_AMD_Ryzen_5_5600/04.jpg",
+      "component_images/01_AMD_Ryzen_5_5600/05.jpg"
+    ]
+  },
+  {
+    "id": 5,
+    "category": "CPU",
+    "name": "AMD Ryzen 7 7700",
+    "count": 5,
+    "files": [
+      "component_images/05_AMD_Ryzen_7_7700/01.jpg",
+      "component_images/05_AMD_Ryzen_7_7700/02.jpg",
+      "component_images/05_AMD_Ryzen_7_7700/03.jpg",
+      "component_images/05_AMD_Ryzen_7_7700/04.jpg",
+      "component_images/05_AMD_Ryzen_7_7700/05.jpg"
+    ]
+  },
+  {
+    "id": 7,
+    "category": "CPU",
+    "name": "AMD Ryzen 9 7900",
+    "count": 5,
+    "files": [
+      "component_images/07_AMD_Ryzen_9_7900/01.jpg",
+      "component_images/07_AMD_Ryzen_9_7900/02.jpg",
+      "component_images/07_AMD_Ryzen_9_7900/03.jpg",
+      "component_images/07_AMD_Ryzen_9_7900/04.jpg",
+      "component_images/07_AMD_Ryzen_9_7900/05.jpg"
+    ]
+  },
+  {
+    "id": 8,
+    "category": "CPU",
+    "name": "Intel Core i3-12100F",
+    "count": 5,
+    "files": [
+      "component_images/08_Intel_Core_i3-12100F/01.jpg",
+      "component_images/08_Intel_Core_i3-12100F/02.jpg",
+      "component_images/08_Intel_Core_i3-12100F/03.jpg",
+      "component_images/08_Intel_Core_i3-12100F/04.jpg",
+      "component_images/08_Intel_Core_i3-12100F/05.jpg"
+    ]
+  },
+  {
+    "id": 10,
+    "category": "CPU",
+    "name": "Intel Core i5-13400F",
+    "count": 5,
+    "files": [
+      "component_images/10_Intel_Core_i5-13400F/01.jpg",
+      "component_images/10_Intel_Core_i5-13400F/02.jpg",
+      "component_images/10_Intel_Core_i5-13400F/03.jpg",
+      "component_images/10_Intel_Core_i5-13400F/04.jpg",
+      "component_images/10_Intel_Core_i5-13400F/05.jpg"
+    ]
+  },
+  {
+    "id": 12,
+    "category": "GPU",
+    "name": "NVIDIA GeForce RTX 3050 8GB (reference spec)",
+    "count": 5,
+    "files": [
+      "component_images/12_NVIDIA_GeForce_RTX_3050_8GB_reference_spec/01.jpg",
+      "component_images/12_NVIDIA_GeForce_RTX_3050_8GB_reference_spec/02.jpg",
+      "component_images/12_NVIDIA_GeForce_RTX_3050_8GB_reference_spec/03.jpg",
+      "component_images/12_NVIDIA_GeForce_RTX_3050_8GB_reference_spec/04.jpg",
+      "component_images/12_NVIDIA_GeForce_RTX_3050_8GB_reference_spec/05.jpg"
+    ]
+  },
+  {
+    "id": 14,
+    "category": "GPU",
+    "name": "NVIDIA GeForce RTX 4060 Ti 8GB (reference spec)",
+    "count": 5,
+    "files": [
+      "component_images/14_NVIDIA_GeForce_RTX_4060_Ti_8GB_reference_spec/01.jpg",
+      "component_images/14_NVIDIA_GeForce_RTX_4060_Ti_8GB_reference_spec/02.jpg",
+      "component_images/14_NVIDIA_GeForce_RTX_4060_Ti_8GB_reference_spec/03.jpg",
+      "component_images/14_NVIDIA_GeForce_RTX_4060_Ti_8GB_reference_spec/04.jpg",
+      "component_images/14_NVIDIA_GeForce_RTX_4060_Ti_8GB_reference_spec/05.jpg"
+    ]
+  },
+  {
+    "id": 15,
+    "category": "GPU",
+    "name": "NVIDIA GeForce RTX 4070 Founders Edition",
+    "count": 5,
+    "files": [
+      "component_images/15_NVIDIA_GeForce_RTX_4070_Founders_Edition/01.jpg",
+      "component_images/15_NVIDIA_GeForce_RTX_4070_Founders_Edition/02.jpg",
+      "component_images/15_NVIDIA_GeForce_RTX_4070_Founders_Edition/03.jpg",
+      "component_images/15_NVIDIA_GeForce_RTX_4070_Founders_Edition/04.jpg",
+      "component_images/15_NVIDIA_GeForce_RTX_4070_Founders_Edition/05.jpg"
+    ]
+  },
+  {
+    "id": 17,
+    "category": "GPU",
+    "name": "NVIDIA GeForce RTX 4080 SUPER Founders Edition",
+    "count": 5,
+    "files": [
+      "component_images/17_NVIDIA_GeForce_RTX_4080_SUPER_Founders_Edition/01.jpg",
+      "component_images/17_NVIDIA_GeForce_RTX_4080_SUPER_Founders_Edition/02.jpg",
+      "component_images/17_NVIDIA_GeForce_RTX_4080_SUPER_Founders_Edition/03.jpg",
+      "component_images/17_NVIDIA_GeForce_RTX_4080_SUPER_Founders_Edition/04.jpg",
+      "component_images/17_NVIDIA_GeForce_RTX_4080_SUPER_Founders_Edition/05.jpg"
+    ]
+  },
+  {
+    "id": 18,
+    "category": "GPU",
+    "name": "AMD Radeon RX 6600 (reference spec)",
+    "count": 5,
+    "files": [
+      "component_images/18_AMD_Radeon_RX_6600_reference_spec/01.jpg",
+      "component_images/18_AMD_Radeon_RX_6600_reference_spec/02.jpg",
+      "component_images/18_AMD_Radeon_RX_6600_reference_spec/03.jpg",
+      "component_images/18_AMD_Radeon_RX_6600_reference_spec/04.jpg",
+      "component_images/18_AMD_Radeon_RX_6600_reference_spec/05.jpg"
+    ]
+  },
+  {
+    "id": 19,
+    "category": "GPU",
+    "name": "AMD Radeon RX 7600 (reference spec)",
+    "count": 5,
+    "files": [
+      "component_images/19_AMD_Radeon_RX_7600_reference_spec/01.jpg",
+      "component_images/19_AMD_Radeon_RX_7600_reference_spec/02.jpg",
+      "component_images/19_AMD_Radeon_RX_7600_reference_spec/03.jpg",
+      "component_images/19_AMD_Radeon_RX_7600_reference_spec/04.jpg",
+      "component_images/19_AMD_Radeon_RX_7600_reference_spec/05.jpg"
+    ]
+  },
+  {
+    "id": 20,
+    "category": "GPU",
+    "name": "AMD Radeon RX 7700 XT (reference spec)",
+    "count": 5,
+    "files": [
+      "component_images/20_AMD_Radeon_RX_7700_XT_reference_spec/01.jpg",
+      "component_images/20_AMD_Radeon_RX_7700_XT_reference_spec/02.jpg",
+      "component_images/20_AMD_Radeon_RX_7700_XT_reference_spec/03.jpg",
+      "component_images/20_AMD_Radeon_RX_7700_XT_reference_spec/04.jpg",
+      "component_images/20_AMD_Radeon_RX_7700_XT_reference_spec/05.jpg"
+    ]
+  },
+  {
+    "id": 21,
+    "category": "GPU",
+    "name": "AMD Radeon RX 7800 XT (reference spec)",
+    "count": 5,
+    "files": [
+      "component_images/21_AMD_Radeon_RX_7800_XT_reference_spec/01.jpg",
+      "component_images/21_AMD_Radeon_RX_7800_XT_reference_spec/02.jpg",
+      "component_images/21_AMD_Radeon_RX_7800_XT_reference_spec/03.jpg",
+      "component_images/21_AMD_Radeon_RX_7800_XT_reference_spec/04.jpg",
+      "component_images/21_AMD_Radeon_RX_7800_XT_reference_spec/05.jpg"
+    ]
+  },
+  {
+    "id": 22,
+    "category": "Motherboard",
+    "name": "Gigabyte B450M DS3H V2",
+    "count": 5,
+    "files": [
+      "component_images/22_Gigabyte_B450M_DS3H_V2/01.jpg",
+      "component_images/22_Gigabyte_B450M_DS3H_V2/02.jpg",
+      "component_images/22_Gigabyte_B450M_DS3H_V2/03.jpg",
+      "component_images/22_Gigabyte_B450M_DS3H_V2/04.jpg",
+      "component_images/22_Gigabyte_B450M_DS3H_V2/05.jpg"
+    ]
+  },
+  {
+    "id": 23,
+    "category": "Motherboard",
+    "name": "MSI B550M PRO-VDH WIFI",
+    "count": 5,
+    "files": [
+      "component_images/23_MSI_B550M_PRO-VDH_WIFI/01.jpg",
+      "component_images/23_MSI_B550M_PRO-VDH_WIFI/02.jpg",
+      "component_images/23_MSI_B550M_PRO-VDH_WIFI/03.jpg",
+      "component_images/23_MSI_B550M_PRO-VDH_WIFI/04.jpg",
+      "component_images/23_MSI_B550M_PRO-VDH_WIFI/05.jpg"
+    ]
+  },
+  {
+    "id": 24,
+    "category": "Motherboard",
+    "name": "Gigabyte B650M DS3H",
+    "count": 5,
+    "files": [
+      "component_images/24_Gigabyte_B650M_DS3H/01.jpg",
+      "component_images/24_Gigabyte_B650M_DS3H/02.jpg",
+      "component_images/24_Gigabyte_B650M_DS3H/03.jpg",
+      "component_images/24_Gigabyte_B650M_DS3H/04.jpg",
+      "component_images/24_Gigabyte_B650M_DS3H/05.jpg"
+    ]
+  },
+  {
+    "id": 25,
+    "category": "Motherboard",
+    "name": "MSI PRO B650M-A WIFI",
+    "count": 5,
+    "files": [
+      "component_images/25_MSI_PRO_B650M-A_WIFI/01.jpg",
+      "component_images/25_MSI_PRO_B650M-A_WIFI/02.jpg",
+      "component_images/25_MSI_PRO_B650M-A_WIFI/03.jpg",
+      "component_images/25_MSI_PRO_B650M-A_WIFI/04.jpg",
+      "component_images/25_MSI_PRO_B650M-A_WIFI/05.jpg"
+    ]
+  },
+  {
+    "id": 26,
+    "category": "Motherboard",
+    "name": "Gigabyte B760M DS3H DDR4",
+    "count": 5,
+    "files": [
+      "component_images/26_Gigabyte_B760M_DS3H_DDR4/01.jpg",
+      "component_images/26_Gigabyte_B760M_DS3H_DDR4/02.jpg",
+      "component_images/26_Gigabyte_B760M_DS3H_DDR4/03.jpg",
+      "component_images/26_Gigabyte_B760M_DS3H_DDR4/04.jpg",
+      "component_images/26_Gigabyte_B760M_DS3H_DDR4/05.jpg"
+    ]
+  },
+  {
+    "id": 27,
+    "category": "Motherboard",
+    "name": "MSI PRO Z790-P WIFI",
+    "count": 5,
+    "files": [
+      "component_images/27_MSI_PRO_Z790-P_WIFI/01.jpg",
+      "component_images/27_MSI_PRO_Z790-P_WIFI/02.jpg",
+      "component_images/27_MSI_PRO_Z790-P_WIFI/03.jpg",
+      "component_images/27_MSI_PRO_Z790-P_WIFI/04.jpg",
+      "component_images/27_MSI_PRO_Z790-P_WIFI/05.jpg"
+    ]
+  },
+  {
+    "id": 28,
+    "category": "RAM",
+    "name": "Kingston FURY Beast 16GB (2x8GB) DDR4-3200",
+    "count": 5,
+    "files": [
+      "component_images/28_Kingston_FURY_Beast_16GB_2x8GB_DDR4-3200/01.jpg",
+      "component_images/28_Kingston_FURY_Beast_16GB_2x8GB_DDR4-3200/02.jpg",
+      "component_images/28_Kingston_FURY_Beast_16GB_2x8GB_DDR4-3200/03.jpg",
+      "component_images/28_Kingston_FURY_Beast_16GB_2x8GB_DDR4-3200/04.jpg",
+      "component_images/28_Kingston_FURY_Beast_16GB_2x8GB_DDR4-3200/05.jpg"
+    ]
+  },
+  {
+    "id": 29,
+    "category": "RAM",
+    "name": "Corsair Vengeance LPX 32GB (2x16GB) DDR4-3200",
+    "count": 5,
+    "files": [
+      "component_images/29_Corsair_Vengeance_LPX_32GB_2x16GB_DDR4-3200/01.jpg",
+      "component_images/29_Corsair_Vengeance_LPX_32GB_2x16GB_DDR4-3200/02.jpg",
+      "component_images/29_Corsair_Vengeance_LPX_32GB_2x16GB_DDR4-3200/03.jpg",
+      "component_images/29_Corsair_Vengeance_LPX_32GB_2x16GB_DDR4-3200/04.jpg",
+      "component_images/29_Corsair_Vengeance_LPX_32GB_2x16GB_DDR4-3200/05.jpg"
+    ]
+  },
+  {
+    "id": 30,
+    "category": "RAM",
+    "name": "Kingston FURY Beast 16GB (2x8GB) DDR5-5600",
+    "count": 5,
+    "files": [
+      "component_images/30_Kingston_FURY_Beast_16GB_2x8GB_DDR5-5600/01.jpg",
+      "component_images/30_Kingston_FURY_Beast_16GB_2x8GB_DDR5-5600/02.jpg",
+      "component_images/30_Kingston_FURY_Beast_16GB_2x8GB_DDR5-5600/03.jpg",
+      "component_images/30_Kingston_FURY_Beast_16GB_2x8GB_DDR5-5600/04.jpg",
+      "component_images/30_Kingston_FURY_Beast_16GB_2x8GB_DDR5-5600/05.jpg"
+    ]
+  },
+  {
+    "id": 31,
+    "category": "RAM",
+    "name": "Kingston FURY Beast 32GB (2x16GB) DDR5-5600",
+    "count": 5,
+    "files": [
+      "component_images/31_Kingston_FURY_Beast_32GB_2x16GB_DDR5-5600/01.jpg",
+      "component_images/31_Kingston_FURY_Beast_32GB_2x16GB_DDR5-5600/02.jpg",
+      "component_images/31_Kingston_FURY_Beast_32GB_2x16GB_DDR5-5600/03.jpg",
+      "component_images/31_Kingston_FURY_Beast_32GB_2x16GB_DDR5-5600/04.jpg",
+      "component_images/31_Kingston_FURY_Beast_32GB_2x16GB_DDR5-5600/05.jpg"
+    ]
+  },
+  {
+    "id": 32,
+    "category": "RAM",
+    "name": "Corsair Vengeance 32GB (2x16GB) DDR5-5600 CL36",
+    "count": 5,
+    "files": [
+      "component_images/32_Corsair_Vengeance_32GB_2x16GB_DDR5-5600_CL36/01.jpg",
+      "component_images/32_Corsair_Vengeance_32GB_2x16GB_DDR5-5600_CL36/02.jpg",
+      "component_images/32_Corsair_Vengeance_32GB_2x16GB_DDR5-5600_CL36/03.jpg",
+      "component_images/32_Corsair_Vengeance_32GB_2x16GB_DDR5-5600_CL36/04.jpg",
+      "component_images/32_Corsair_Vengeance_32GB_2x16GB_DDR5-5600_CL36/05.jpg"
+    ]
+  },
+  {
+    "id": 33,
+    "category": "Storage",
+    "name": "Kingston NV2 500GB NVMe",
+    "count": 5,
+    "files": [
+      "component_images/33_Kingston_NV2_500GB_NVMe/01.jpg",
+      "component_images/33_Kingston_NV2_500GB_NVMe/02.jpg",
+      "component_images/33_Kingston_NV2_500GB_NVMe/03.jpg",
+      "component_images/33_Kingston_NV2_500GB_NVMe/04.jpg",
+      "component_images/33_Kingston_NV2_500GB_NVMe/05.jpg"
+    ]
+  },
+  {
+    "id": 34,
+    "category": "Storage",
+    "name": "Kingston NV2 1TB NVMe",
+    "count": 5,
+    "files": [
+      "component_images/34_Kingston_NV2_1TB_NVMe/01.jpg",
+      "component_images/34_Kingston_NV2_1TB_NVMe/02.jpg",
+      "component_images/34_Kingston_NV2_1TB_NVMe/03.jpg",
+      "component_images/34_Kingston_NV2_1TB_NVMe/04.jpg",
+      "component_images/34_Kingston_NV2_1TB_NVMe/05.jpg"
+    ]
+  },
+  {
+    "id": 36,
+    "category": "Storage",
+    "name": "WD Blue SN580 1TB NVMe",
+    "count": 5,
+    "files": [
+      "component_images/36_WD_Blue_SN580_1TB_NVMe/01.jpg",
+      "component_images/36_WD_Blue_SN580_1TB_NVMe/02.jpg",
+      "component_images/36_WD_Blue_SN580_1TB_NVMe/03.jpg",
+      "component_images/36_WD_Blue_SN580_1TB_NVMe/04.jpg",
+      "component_images/36_WD_Blue_SN580_1TB_NVMe/05.jpg"
+    ]
+  },
+  {
+    "id": 38,
+    "category": "Power Supply",
+    "name": "Corsair CV550",
+    "count": 5,
+    "files": [
+      "component_images/38_Corsair_CV550/01.jpg",
+      "component_images/38_Corsair_CV550/02.jpg",
+      "component_images/38_Corsair_CV550/03.jpg",
+      "component_images/38_Corsair_CV550/04.jpg",
+      "component_images/38_Corsair_CV550/05.jpg"
+    ]
+  },
+  {
+    "id": 39,
+    "category": "Power Supply",
+    "name": "Corsair CV650",
+    "count": 5,
+    "files": [
+      "component_images/39_Corsair_CV650/01.jpg",
+      "component_images/39_Corsair_CV650/02.jpg",
+      "component_images/39_Corsair_CV650/03.jpg",
+      "component_images/39_Corsair_CV650/04.jpg",
+      "component_images/39_Corsair_CV650/05.jpg"
+    ]
+  },
+  {
+    "id": 40,
+    "category": "Power Supply",
+    "name": "Cooler Master MWE 650 Bronze V2",
+    "count": 5,
+    "files": [
+      "component_images/40_Cooler_Master_MWE_650_Bronze_V2/01.jpg",
+      "component_images/40_Cooler_Master_MWE_650_Bronze_V2/02.jpg",
+      "component_images/40_Cooler_Master_MWE_650_Bronze_V2/03.jpg",
+      "component_images/40_Cooler_Master_MWE_650_Bronze_V2/04.jpg",
+      "component_images/40_Cooler_Master_MWE_650_Bronze_V2/05.jpg"
+    ]
+  },
+  {
+    "id": 41,
+    "category": "Power Supply",
+    "name": "Corsair RM750e",
+    "count": 5,
+    "files": [
+      "component_images/41_Corsair_RM750e/01.jpg",
+      "component_images/41_Corsair_RM750e/02.jpg",
+      "component_images/41_Corsair_RM750e/03.jpg",
+      "component_images/41_Corsair_RM750e/04.jpg",
+      "component_images/41_Corsair_RM750e/05.jpg"
+    ]
+  },
+  {
+    "id": 42,
+    "category": "Power Supply",
+    "name": "Corsair RM850e",
+    "count": 5,
+    "files": [
+      "component_images/42_Corsair_RM850e/01.jpg",
+      "component_images/42_Corsair_RM850e/02.jpg",
+      "component_images/42_Corsair_RM850e/03.jpg",
+      "component_images/42_Corsair_RM850e/04.jpg",
+      "component_images/42_Corsair_RM850e/05.jpg"
+    ]
+  },
+  {
+    "id": 44,
+    "category": "Case",
+    "name": "NZXT H510",
+    "count": 5,
+    "files": [
+      "component_images/44_NZXT_H510/01.jpg",
+      "component_images/44_NZXT_H510/02.jpg",
+      "component_images/44_NZXT_H510/03.jpg",
+      "component_images/44_NZXT_H510/04.jpg",
+      "component_images/44_NZXT_H510/05.jpg"
+    ]
+  },
+  {
+    "id": 45,
+    "category": "Case",
+    "name": "Cooler Master MasterBox Q300L",
+    "count": 5,
+    "files": [
+      "component_images/45_Cooler_Master_MasterBox_Q300L/01.jpg",
+      "component_images/45_Cooler_Master_MasterBox_Q300L/02.jpg",
+      "component_images/45_Cooler_Master_MasterBox_Q300L/03.jpg",
+      "component_images/45_Cooler_Master_MasterBox_Q300L/04.jpg",
+      "component_images/45_Cooler_Master_MasterBox_Q300L/05.jpg"
+    ]
+  },
+  {
+    "id": 46,
+    "category": "Case",
+    "name": "Fractal Design Pop Air",
+    "count": 5,
+    "files": [
+      "component_images/46_Fractal_Design_Pop_Air/01.jpg",
+      "component_images/46_Fractal_Design_Pop_Air/02.jpg",
+      "component_images/46_Fractal_Design_Pop_Air/03.jpg",
+      "component_images/46_Fractal_Design_Pop_Air/04.jpg",
+      "component_images/46_Fractal_Design_Pop_Air/05.jpg"
+    ]
+  },
+  {
+    "id": 48,
+    "category": "CPU Cooler",
+    "name": "DeepCool AK620",
+    "count": 5,
+    "files": [
+      "component_images/48_DeepCool_AK620/01.jpg",
+      "component_images/48_DeepCool_AK620/02.jpg",
+      "component_images/48_DeepCool_AK620/03.jpg",
+      "component_images/48_DeepCool_AK620/04.jpg",
+      "component_images/48_DeepCool_AK620/05.jpg"
+    ]
+  },
+  {
+    "id": 49,
+    "category": "CPU Cooler",
+    "name": "Thermalright Peerless Assassin 120 SE",
+    "count": 5,
+    "files": [
+      "component_images/49_Thermalright_Peerless_Assassin_120_SE/01.jpg",
+      "component_images/49_Thermalright_Peerless_Assassin_120_SE/02.jpg",
+      "component_images/49_Thermalright_Peerless_Assassin_120_SE/03.jpg",
+      "component_images/49_Thermalright_Peerless_Assassin_120_SE/04.jpg",
+      "component_images/49_Thermalright_Peerless_Assassin_120_SE/05.jpg"
+    ]
+  },
+  {
+    "id": 50,
+    "category": "CPU Cooler",
+    "name": "Cooler Master Hyper 212 Black Edition",
+    "count": 5,
+    "files": [
+      "component_images/50_Cooler_Master_Hyper_212_Black_Edition/01.jpg",
+      "component_images/50_Cooler_Master_Hyper_212_Black_Edition/02.jpg",
+      "component_images/50_Cooler_Master_Hyper_212_Black_Edition/03.jpg",
+      "component_images/50_Cooler_Master_Hyper_212_Black_Edition/04.jpg",
+      "component_images/50_Cooler_Master_Hyper_212_Black_Edition/05.jpg"
+    ]
+  }
+]
