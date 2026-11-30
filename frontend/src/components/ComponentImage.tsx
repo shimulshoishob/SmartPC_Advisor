@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CATEGORY_LABEL } from "@/lib/format";
+import { LICENSE_URL, PHOTOS, type Photo } from "@/lib/componentPhotos";
 
 const BRAND_COLOR: Record<string, string> = { AMD: "#c8102e", Intel: "#0071c5", NVIDIA: "#5a9400" };
 const BODY = "#2c2c2e", EDGE = "#48484a", METAL = "#c7c7cc", LIGHT = "#e5e5ea", GOLD = "#d4a843";
@@ -14,6 +15,18 @@ function Fan({ x, y, r, accent }: { x: number; y: number; r: number; accent: str
       {range(7).map((i) => <path key={i} d={`M0 0 Q ${r * 0.55} ${-r * 0.5} ${r * 0.82} ${-r * 0.12} Q ${r * 0.5} ${r * 0.08} 0 0Z`} fill={EDGE} transform={`rotate(${(i * 360) / 7})`} />)}
       <circle r={r * 0.26} fill={accent} />
     </g>
+  );
+}
+
+function Credit({ photo, links }: { photo: Photo; links: boolean }) {
+  const link = (href: string, text: string) => links
+    ? <a className="underline" href={href} target="_blank" rel="noopener noreferrer">{text}</a>
+    : text;
+  return (
+    <figcaption className="meta mt-1.5">
+      {photo.note && <span className="block font-medium text-warn">{photo.note}</span>}
+      {link(photo.source, "Photo")}: {photo.author} · {link(LICENSE_URL[photo.license], photo.license)}{links ? " · resized, via Wikimedia Commons" : ""}
+    </figcaption>
   );
 }
 
@@ -89,20 +102,25 @@ function Art({ category, accent }: { category: string; accent: string }) {
   }
 }
 
-export function ComponentImage({ category, brand, name, url, className = "h-40" }: { category: string; brand: string; name: string; url?: string | null; className?: string }) {
+export function ComponentImage({ category, brand, name, url, className = "h-40", creditLinks = false }: { category: string; brand: string; name: string; url?: string | null; className?: string; creditLinks?: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
-  const photo = url && failed !== url ? url : null;
+  const bundled = url ? undefined : PHOTOS[name];
+  const src = url || bundled?.src;
+  const photo = src && failed !== src ? src : null;
   const type = CATEGORY_LABEL[category] ?? category;
   return (
-    <div className={`relative overflow-hidden rounded-xl bg-surface ${className}`}>
-      {photo
-        ? <img src={photo} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="h-full w-full object-contain p-3" />
-        : <>
-          <svg viewBox="0 0 200 140" role="img" aria-label={`${type} illustration, not a product photo`} className="h-full w-full p-2">
-            <Art category={category} accent={BRAND_COLOR[brand] ?? "#0071e3"} />
-          </svg>
-          <span className="meta absolute bottom-1.5 right-2.5" aria-hidden>Illustration</span>
-        </>}
-    </div>
+    <figure className="mb-4">
+      <div className={`relative overflow-hidden rounded-xl bg-surface ${className}`}>
+        {photo
+          ? <img src={photo} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="h-full w-full object-contain p-3" />
+          : <>
+            <svg viewBox="0 0 200 140" role="img" aria-label={`${type} illustration, not a product photo`} className="h-full w-full p-2">
+              <Art category={category} accent={BRAND_COLOR[brand] ?? "#0071e3"} />
+            </svg>
+            <span className="meta absolute bottom-1.5 right-2.5" aria-hidden>Illustration</span>
+          </>}
+      </div>
+      {photo && bundled && <Credit photo={bundled} links={creditLinks} />}
+    </figure>
   );
 }
