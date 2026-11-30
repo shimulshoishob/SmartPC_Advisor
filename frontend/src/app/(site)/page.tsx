@@ -37,6 +37,7 @@ export default function Home() {
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link href="/build" className="btn-primary !px-7 !py-3 text-base">Build My PC</Link>
+          <Link href="/builder" className="btn-ghost bg-white !px-7 !py-3 text-base">Pick Parts Yourself</Link>
           <Link href="/components" className="btn-ghost bg-white !px-7 !py-3 text-base">Explore Components</Link>
         </div>
         <nav className="mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Browse components by type">

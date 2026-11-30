@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const NAV = [["/", "Home"], ["/build", "Build PC"], ["/components", "Components"], ["/compare", "Compare"], ["/how-it-works", "How It Works"]];
+const NAV = [["/", "Home"], ["/build", "Build PC"], ["/builder", "Builder"], ["/components", "Components"], ["/compare", "Compare"], ["/how-it-works", "How It Works"]];
 
 /** Primary links, with the current section highlighted. */
 export function SiteNav({ label, className }: { label: string; className: string }) {

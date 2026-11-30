@@ -38,6 +38,19 @@ class CompatIn(BaseModel):
     component_ids: list[int] = Field(min_length=1, max_length=8)
 
 
+class SelectionIn(BaseModel):
+    component_ids: list[int] = Field(default=[], max_length=8)
+
+
+class OptionsIn(SelectionIn):
+    category: str
+
+
+class AdviceIn(SelectionIn):
+    purpose: Workload = "gaming"
+    budget: Decimal | None = Field(None, gt=0)
+
+
 class LoginIn(BaseModel):
     email: str
     password: str

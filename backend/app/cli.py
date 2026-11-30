@@ -1,11 +1,11 @@
-"""python -m app.cli init-db | seed-demo | create-admin <email> [password] | import-images [folder]"""
+"""python -m app.cli init-db | seed-demo | create-admin <email> [password] | import-images [folder] | make-thumbnails"""
 import getpass
 import sys
 from pathlib import Path
 
 from sqlalchemy import select
 
-from . import models as m
+from . import images, models as m
 from .config import settings
 from .db import Base, SessionLocal, engine
 from .import_images import import_folder
@@ -41,6 +41,18 @@ def main():
             print(f"Images added: {r['added']}, already present: {r['already_present']}, skipped (skip.txt): {r['skipped']}")
             for problem in r["problems"]:
                 print("  problem:", problem)
+        elif cmd == "make-thumbnails":
+            names = [Path(u).name for u in db.scalars(select(m.ComponentImage.url))]
+            made = 0
+            for name in names:
+                if not (images.folder() / name).is_file():
+                    print("  missing file:", name)
+                    continue
+                for width in (160, 640):
+                    for fmt in ("webp", "jpg"):
+                        images.resized(name, width, True, fmt)
+                        made += 1
+            print(f"Square thumbnails ready: {made} (160 and 640 px, WebP and JPEG) for {len(names)} images")
         else:
             sys.exit(__doc__)
 

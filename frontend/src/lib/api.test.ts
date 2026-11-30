@@ -28,6 +28,7 @@ describe("api", () => {
 describe("imageSrc", () => {
   it("asks the backend for a resized upload and leaves other images alone", () => {
     expect(imageSrc("/uploads/components/a.jpg", 640)).toBe("http://localhost:8000/uploads/components/a.jpg?w=640");
+    expect(imageSrc("/uploads/components/a.jpg", 160, true)).toBe("http://localhost:8000/uploads/components/a.jpg?w=160&fit=square");
     expect(imageSrc("/components/a.jpg", 640)).toBe("/components/a.jpg");
   });
 });

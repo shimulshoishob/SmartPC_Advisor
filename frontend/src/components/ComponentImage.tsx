@@ -54,10 +54,11 @@ export function ComponentImage({ category, brand, name, images, url, className =
   const index = picked < count ? picked : 0;
   const bundled = uploaded || url ? undefined : PHOTOS[name];
   const raw = uploaded?.[index].url || url || bundled?.src;
-  const width = gallery ? 1280 : 640;
-  const src = raw ? imageSrc(raw, width) : null;
+  // cards use uniform square copies; the detail page shows the photo as it is, larger
+  const sized = (u: string) => imageSrc(u, gallery ? 1280 : 640, !gallery);
+  const src = raw ? sized(raw) : null;
   const photo = src && failed !== src ? src : null;
-  const slides = uploaded ? uploaded.map((i) => imageSrc(i.url, width)) : photo ? [photo] : [];
+  const slides = uploaded ? uploaded.map((i) => sized(i.url)) : photo ? [photo] : [];
   const type = CATEGORY_LABEL[category] ?? category;
 
   useEffect(() => { if (prefersReducedMotion()) setPaused(true); }, []);
@@ -88,7 +89,7 @@ export function ComponentImage({ category, brand, name, images, url, className =
       <div className={`group relative overflow-hidden rounded-xl ${photo ? "border border-line/60 bg-white" : "bg-surface"} ${className}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
         {photo
           ? <button type="button" className="block h-full w-full cursor-zoom-in" aria-label={`Preview photos of ${name}`} onClick={() => setPreview(true)}>
-              <img key={photo} src={photo} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="fade-in h-full w-full object-contain p-3" />
+              <img key={photo} src={photo} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="fade-in h-full w-full object-contain p-1.5" />
               <span aria-hidden className="meta absolute right-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 opacity-0 shadow-sm group-focus-within:opacity-100 group-hover:opacity-100">Preview</span>
             </button>
           : <>
@@ -103,7 +104,7 @@ export function ComponentImage({ category, brand, name, images, url, className =
             {uploaded.map((img, i) => (
               <button key={img.id} type="button" aria-label={`Show photo ${i + 1} of ${count}`} aria-pressed={index === i} onClick={() => setPicked(i)}
                 className={`h-16 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-surface ${index === i ? "border-accent" : "border-transparent"}`}>
-                <img src={imageSrc(img.url, 160)} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                <img src={imageSrc(img.url, 160, true)} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
               </button>
             ))}
           </div>
@@ -112,7 +113,7 @@ export function ComponentImage({ category, brand, name, images, url, className =
       )}
       {photo && bundled && <Credit photo={bundled} links={creditLinks} />}
       {preview && slides.length > 0 && (
-        <PreviewDialog name={name} slides={uploaded ? uploaded.map((i) => imageSrc(i.url, 1280)) : slides} thumbs={uploaded?.map((i) => imageSrc(i.url, 160))} start={uploaded ? index : 0} onClose={() => setPreview(false)}>
+        <PreviewDialog name={name} slides={uploaded ? uploaded.map((i) => imageSrc(i.url, 1280)) : slides} thumbs={uploaded?.map((i) => imageSrc(i.url, 160, true))} start={uploaded ? index : 0} onClose={() => setPreview(false)}>
           {bundled && <Credit photo={bundled} links />}
         </PreviewDialog>
       )}

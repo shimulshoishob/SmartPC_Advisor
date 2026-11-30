@@ -1,0 +1,4 @@
+# Only for the offline image downloader (image_download.py); the app does not need these.
+ddgs==9.16.1
+requests
+pillow==13.0.0

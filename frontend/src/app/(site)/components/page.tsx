@@ -8,7 +8,7 @@ import { ErrorState, Skeleton } from "@/components/ui";
 import { ComponentImage } from "@/components/ComponentImage";
 
 const Grid = ({ children }: { children: React.ReactNode }) => <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
-const Loading = () => <Grid>{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-96" />)}</Grid>;
+const Loading = () => <Grid>{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[30rem]" />)}</Grid>;
 
 function Catalog() {
   const sp = useSearchParams();
@@ -67,7 +67,7 @@ function Catalog() {
           <Grid>
             {items.map((c: any) => (
               <article key={c.id} className="card card-hover flex flex-col !p-4">
-                <ComponentImage category={c.category} brand={c.brand} name={c.name} images={c.images} url={c.image_url} className="h-48" />
+                <ComponentImage category={c.category} brand={c.brand} name={c.name} images={c.images} url={c.image_url} className="aspect-square" />
                 <Link href={`/components/${c.id}`} className="group/link flex flex-1 flex-col px-1">
                   <div className="meta font-medium uppercase tracking-wide">{c.brand}</div>
                   <h2 className="mt-1 font-semibold leading-snug group-hover/link:text-accent">{c.model}</h2>

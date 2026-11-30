@@ -1,14 +1,27 @@
+# macOS
 .DS_Store
+
+# secrets
 .env
 .env.*
 !.env.example
-backend/.venv/
-backend/*.db
-backend/*.db-*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# databases and uploaded files (local data)
+*.db
+*.db-*
+*.sqlite3
 backend/uploads/
 backend/test_uploads/
-__pycache__/
-.pytest_cache/
-frontend/node_modules/
+
+# Node / Next.js
+node_modules/
 frontend/.next/
 frontend/test-results/
+*.tsbuildinfo

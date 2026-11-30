@@ -60,8 +60,11 @@ def chk_cpu_chipset(b):
     comps = ["cpu", "motherboard"]
     series = c.get("series")
     if series and series in (m.get("bios_update_cpu_series") or []):
+        how = {True: " It supports BIOS flashback, so it can be updated without a supported CPU.",
+               False: " It has no BIOS flashback, so updating needs an already supported CPU or a shop.",
+               None: ""}[m.get("bios_flashback")]
         return Finding("cpu_chipset_bios", "warning", "warning",
-                       f"This board may need a BIOS update before it boots {series} CPUs.", comps)
+                       f"This board may need a BIOS update before it boots {series} CPUs.{how}", comps)
     sup = m.get("supported_cpu_series")
     if sup is None or series is None:
         return Finding("cpu_chipset_bios", "unknown", "critical",
@@ -157,6 +160,42 @@ def chk_cooler(b):
         else:
             out.append(Finding("cooler_height", "ok", "critical", "Cooler height fits the case.", ["cooler", "case"]))
     return out
+
+
+def chk_ram_cooler(b):
+    r, k = _g(b, "ram"), _g(b, "cooler")
+    if not (b.get("ram") and b.get("cooler")) or k.get("type") != "air":
+        return None
+    comps = ["ram", "cooler"]
+    if r.get("height_mm") is None or k.get("max_ram_height_mm") is None:
+        return Finding("ram_cooler_clearance", "unknown", "warning", "Cannot verify that the memory fits under the air cooler.", comps)
+    if r["height_mm"] > k["max_ram_height_mm"]:
+        return Finding("ram_cooler_clearance", "warning", "warning",
+                       f"Memory is {r['height_mm']} mm tall; the cooler leaves {k['max_ram_height_mm']} mm. "
+                       "A fan may need to be raised or lower memory chosen.", comps)
+    return Finding("ram_cooler_clearance", "ok", "warning", "Memory fits under the cooler.", comps)
+
+
+# The two M.2 checks are advisories: they only report what is recorded, and stay silent otherwise.
+def chk_m2_generation(b):
+    s, m = _g(b, "storage"), _g(b, "motherboard")
+    if not (b.get("storage") and b.get("motherboard")) or s.get("interface") != "nvme":
+        return None
+    drive, board = s.get("pcie_gen"), m.get("m2_pcie_gen")
+    if drive is None or board is None:
+        return None
+    comps = ["storage", "motherboard"]
+    if drive > board:
+        return Finding("m2_generation", "warning", "warning",
+                       f"The drive is PCIe Gen{drive} but the board's M.2 slots reach Gen{board}, so it will run slower.", comps)
+    return Finding("m2_generation", "ok", "warning", f"The M.2 slot supports the drive's PCIe Gen{drive} speed.", comps)
+
+
+def chk_m2_sharing(b):
+    note = _g(b, "motherboard").get("m2_sharing_note")
+    if not (b.get("storage") and note):
+        return None
+    return Finding("m2_lane_sharing", "warning", "warning", f"This board shares lanes or ports: {note}", ["storage", "motherboard"])
 
 
 def chk_form(b):
@@ -258,7 +297,8 @@ CHECKS = {
     "ram_capacity": chk_ram_capacity, "ram_speed": chk_ram_speed, "gpu_case_clearance": chk_gpu_case,
     "cooler": chk_cooler, "board_case_form": chk_form, "storage_interface": chk_storage,
     "psu_wattage": chk_psu_power, "psu_connectors": chk_psu_connectors, "psu_form": chk_psu_form,
-    "display_output": chk_display,
+    "display_output": chk_display, "ram_cooler_clearance": chk_ram_cooler,
+    "m2_generation": chk_m2_generation, "m2_lane_sharing": chk_m2_sharing,
 }
 
 DEFAULT_RULES = [  # seeded into CompatibilityRule; admin can toggle/re-severity
@@ -277,6 +317,9 @@ DEFAULT_RULES = [  # seeded into CompatibilityRule; admin can toggle/re-severity
     ("psu_connectors", "PSU ↔ GPU connectors", "PSU must provide the GPU's power connectors.", "critical"),
     ("psu_form", "PSU ↔ case form factor", "PSU form factor must match the case.", "warning"),
     ("display_output", "Display output", "Without a GPU the CPU needs integrated graphics.", "critical"),
+    ("ram_cooler_clearance", "RAM ↔ air cooler height", "Tall memory can collide with an air cooler's fan.", "warning"),
+    ("m2_generation", "M.2 PCIe generation", "A drive newer than the M.2 slot runs at the slot's speed.", "warning"),
+    ("m2_lane_sharing", "M.2 lane sharing", "Some boards disable ports when an M.2 slot is used.", "warning"),
 ]
 
 

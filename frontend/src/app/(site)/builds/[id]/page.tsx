@@ -7,6 +7,7 @@ import { bdt, CATEGORY_LABEL, fmtDate, ORDER, spec } from "@/lib/format";
 import { CompatBadge, ErrorState, Notice, PriceLine, ScoreBar, Skeleton } from "@/components/ui";
 import { PartThumb } from "@/components/PartThumb";
 import { useApi } from "@/lib/useApi";
+import { writeSelection } from "@/lib/builder";
 
 const Delta = ({ v, money, unit = "", invert }: { v: number; money?: boolean; unit?: string; invert?: boolean }) => {
   if (Math.abs(v) < 0.005) return <span className="text-muted">no change</span>;
@@ -58,6 +59,7 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-2xl font-semibold">Components</h2>
           <div className="flex flex-wrap gap-3 text-sm">
+            <Link className="btn-ghost !py-1.5" href={writeSelection(Object.fromEntries(Object.entries<any>(b.components).map(([k, v]) => [k, v.id])))}>Open in Builder</Link>
             <button className="btn-ghost !py-1.5" onClick={() => setSaved(store.toggleSaved(id).includes(id))}>{saved ? "✓ Saved" : "Save Build"}</button>
             <button className="btn-ghost !py-1.5" onClick={() => { store.toggleCompare(id); router.push(`/compare?ids=${store.compare().join(",")}`); }}>Compare</button>
             <a className="btn-ghost !py-1.5" href={`${API}/api/builds/${id}/pdf`}>Export PDF</a>

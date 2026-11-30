@@ -8,12 +8,12 @@ def good():
     return {
         "cpu": {"specs": dict(socket="AM5", series="S1", cores=6, threads=12, boost_ghz=5.0, tdp_w=65, igpu=False, memory_types=["DDR5"], stock_cooler=True)},
         "motherboard": {"specs": dict(socket="AM5", chipset="X", form_factor="ATX", ram_type="DDR5", ram_slots=4, max_ram_gb=128, max_ram_mhz=6000, m2_slots=2, sata_ports=4, supported_cpu_series=["S1"])},
-        "ram": {"specs": dict(ddr="DDR5", capacity_gb=32, modules=2, speed_mhz=5600, dimm_type="DIMM")},
+        "ram": {"specs": dict(ddr="DDR5", capacity_gb=32, modules=2, speed_mhz=5600, dimm_type="DIMM", height_mm=34)},
         "gpu": {"specs": dict(length_mm=300, tbp_w=200, power_connectors=["8pin"], vram_gb=8)},
         "case": {"specs": dict(supported_forms=["ATX"], max_gpu_mm=350, max_cooler_mm=160, psu_form="ATX")},
         "storage": {"specs": dict(interface="nvme", kind="ssd", capacity_gb=1000)},
         "psu": {"specs": dict(watts=750, form_factor="ATX", connectors={"pcie_8pin": 2})},
-        "cooler": {"specs": dict(sockets=["AM5"], tdp_rating_w=150, height_mm=150)},
+        "cooler": {"specs": dict(sockets=["AM5"], tdp_rating_w=150, height_mm=150, type="air", max_ram_height_mm=42)},
     }
 
 

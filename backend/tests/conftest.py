@@ -22,8 +22,9 @@ def client():
             db.commit()
         yield c
     Base.metadata.drop_all(engine)
-    try:
-        os.remove("test.db")
-    except OSError:
-        pass
+    for leftover in ("test.db", "test.db-wal", "test.db-shm"):
+        try:
+            os.remove(leftover)
+        except OSError:
+            pass
     shutil.rmtree("test_uploads", ignore_errors=True)

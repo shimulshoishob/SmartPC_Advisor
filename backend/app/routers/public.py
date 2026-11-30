@@ -10,10 +10,10 @@ from sqlalchemy.orm import Session, selectinload
 from .. import models as m, services as svc
 from ..config import FORMULA_VERSION, settings
 from ..db import get_db
-from ..engines import compat, recommender, scoring
+from ..engines import advisor, compat, recommender, scoring
 from ..engines.power import estimate_power
 from ..pdf import build_pdf
-from ..schemas import CompareIn, CompatIn, Requirement, SwapIn
+from ..schemas import AdviceIn, CompareIn, CompatIn, OptionsIn, Requirement, SwapIn
 from ..specs import CATEGORIES, SPEC_MODELS
 
 router = APIRouter(prefix="/api")
@@ -50,7 +50,9 @@ def categories(db: Session = Depends(get_db)):
 def list_components(category: str | None = None, q: str | None = None, brand: str | None = None,
                     min_price: float | None = None, max_price: float | None = None,
                     sort: str = Query("name", pattern="^(name|price_asc|price_desc)$"),
-                    page: int = Query(1, ge=1), page_size: int = Query(24, ge=1, le=100), db: Session = Depends(get_db)):
+                    page: int = Query(1, ge=1), page_size: int = Query(24, ge=1, le=100),
+                    limit: int | None = Query(None, ge=1, le=100), offset: int | None = Query(None, ge=0),
+                    db: Session = Depends(get_db)):
     if category and category not in CATEGORIES:
         raise HTTPException(422, "unknown category")
     stmt = select(m.Component).where(m.Component.active.is_(True)).options(selectinload(m.Component.prices).selectinload(m.PriceRecord.source),
@@ -74,8 +76,11 @@ def list_components(category: str | None = None, q: str | None = None, brand: st
            "price_desc": lambda d: (d["price"] is None, -(d["price"] or 0))}[sort]
     items.sort(key=key)
     total = len(items)
-    page_items = [_public(d) for d in items[(page - 1) * page_size: page * page_size]]
-    return {"total": total, "page": page, "page_size": page_size, "items": page_items,
+    size = limit or page_size
+    start = offset if offset is not None else (page - 1) * size
+    page_items = [_public(d) for d in items[start: start + size]]
+    return {"total": total, "total_count": total, "page": start // size + 1, "page_size": size, "limit": size, "offset": start,
+            "items": page_items,
             "brands": sorted({d["brand"] for d in items})}
 
 
@@ -200,6 +205,38 @@ def compat_check(body: CompatIn, db: Session = Depends(get_db)):
             raise HTTPException(422, f"Two {c.category} components supplied")
         build[c.category] = {"id": c.id, "specs": c.specs}
     return {"compatibility": compat.check_build(build, svc.rules_map(db)), "power": estimate_power(build)}
+
+
+def _usable_catalog(db: Session) -> list[dict]:
+    return [c for c in svc.load_catalog(db) if c["verified"] or settings.allow_unverified]
+
+
+def _selection(catalog: list[dict], ids: list[int]) -> dict:
+    by_id = {c["id"]: c for c in catalog}
+    chosen: dict[str, dict] = {}
+    for cid in ids:
+        c = by_id.get(cid)
+        if not c:
+            raise HTTPException(404, f"Component {cid} not found")
+        if c["category"] in chosen:
+            raise HTTPException(422, f"Two {c['category']} components supplied")
+        chosen[c["category"]] = c
+    return chosen
+
+
+@router.post("/builder/options")
+def builder_options(body: OptionsIn, db: Session = Depends(get_db)):
+    """For one slot: which parts fit the rest of the selection, and why the others do not."""
+    if body.category not in CATEGORIES:
+        raise HTTPException(422, "unknown category")
+    catalog = _usable_catalog(db)
+    return advisor.options(catalog, _selection(catalog, body.component_ids), body.category, svc.rules_map(db))
+
+
+@router.post("/builder/advice")
+def builder_advice(body: AdviceIn, db: Session = Depends(get_db)):
+    catalog = _usable_catalog(db)
+    return advisor.advise(catalog, _selection(catalog, body.component_ids), body.purpose, body.budget, svc.rules_map(db))
 
 
 @router.post("/builds")

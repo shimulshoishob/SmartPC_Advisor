@@ -11,8 +11,8 @@ The system uses a **rule-based recommendation and scoring approach instead of AI
 
 | | |
 |---|---|
-| Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 84 automated tests passing** |
-| Frontend | Next.js 15 + React 19 + TypeScript + Tailwind — **builds, 7 unit tests passing; core flow verified manually in a browser** |
+| Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 92 automated tests passing** |
+| Frontend | Next.js 15 + React 19 + TypeScript + Tailwind — **builds, 10 unit tests passing; core flow verified manually in a browser** |
 | Database | SQLite for local dev, PostgreSQL via `DATABASE_URL` (**PostgreSQL not exercised in this environment**) |
 | Catalog | **Demo only.** ~50 parts with *unreviewed* specs and *placeholder* prices. See "Data honesty" below |
 
@@ -34,7 +34,7 @@ Or start each part manually:
 # 1) Backend
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # requirements.txt alone is enough to run, without tests
 cp .env.example .env            # edit JWT_SECRET; DEMO_MODE=true loads the demo catalog (dev only)
 uvicorn app.main:app --reload --port 8000     # API docs: http://localhost:8000/docs
 
@@ -51,7 +51,7 @@ npm run dev                      # http://localhost:3000
 Tests and measurements:
 
 ```bash
-cd backend && PYTHONPATH=. pytest -q          # 84 tests
+cd backend && PYTHONPATH=. pytest -q          # 92 tests
 cd backend && PYTHONPATH=. python scripts/bench.py   # recommendation latency on a 300-part synthetic catalog
 cd frontend && npm test                       # vitest
 cd frontend && npx playwright install chromium && npm run build && npm start & npm run e2e   # needs backend running
@@ -148,7 +148,7 @@ classDiagram
 ## API (OpenAPI at `/docs`)
 
 Public: `GET /api/meta · /api/categories · /api/components[?category,q,brand,min_price,max_price,sort,page] · /api/components/{id} · /api/components/{id}/prices · /api/components/{id}/alternatives · /api/benchmarks · /api/data-sources · /api/recommendations/minimum-budget`
-`POST /api/recommendations · /api/compatibility/check · /api/builds/compare · /api/builds/{id}/swap` · `GET /api/builds/{id} · /api/builds/{id}/pdf`
+`POST /api/recommendations · /api/compatibility/check · /api/builder/options · /api/builder/advice · /api/builds/compare · /api/builds/{id}/swap` · `GET /api/builds/{id} · /api/builds/{id}/pdf`
 
 Admin (JWT, role re-checked in the DB): `POST /api/auth/login`, `POST /api/admin/components|sources|price-records|benchmarks|compatibility-rules`, `PATCH /api/admin/components/{id}|compatibility-rules/{id}|scoring-weights`, `POST /api/admin/components/{id}/images` (raw JPEG, PNG or WebP body, 5 MB max, 10 per component), `POST /api/admin/images/{id}/primary`, `DELETE /api/admin/images/{id}`, `POST /api/admin/price-records/{id}/outdated`, `GET /api/admin/dashboard|audit-events|compatibility-rules`.
 
@@ -157,6 +157,23 @@ Notes: `POST /api/builds` is intentionally **not** implemented (405) — builds 
 ## Security
 
 bcrypt password hashing · JWT bearer auth with DB role re-check · all admin routes behind `current_admin` · Pydantic validation on every input · decimal-safe money (`Numeric(12,2)`/`Decimal`) · per-IP in-memory rate limit · CORS allow-list · audit log for admin writes · new/edited components start `verified=false` · no credentials in the repo. **Known limits:** admin token is kept in `sessionStorage` (XSS-exposed; use httpOnly cookies for production); the rate limiter is per-process (use a gateway/Redis when scaling); no account system for end users (saved builds/compare lists live in the browser's localStorage).
+
+## PC Builder
+
+`/builder` lets people pick parts one by one. The selection lives in the address (`/builder?cpu=4&motherboard=24&gpu=20`), so it can be bookmarked and shared without an account. Pickers hide parts that do not fit (untick **Compatible only** to see why), conflicts offer a button to the compatible alternatives, and **Smart Advisor** suggests swaps from spec-based estimates.
+
+Three checks (RAM height under an air cooler, M.2 PCIe generation, M.2 lane sharing) need the optional specs `height_mm`, `max_ram_height_mm`, `pcie_gen`, `m2_pcie_gen` and `m2_sharing_note`. The demo catalog does not record them; add them from manufacturer sources through the admin API.
+
+Card photos are padded to a white square without cropping (`?w=640&fit=square`, add `&format=jpg` for JPEG). They are made on first view; `python -m app.cli make-thumbnails` makes them all in advance.
+
+## Docker (backend API)
+
+```bash
+docker build -t smartpc-api backend
+docker run -p 8000:8000 -v smartpc-data:/data -e JWT_SECRET="$(openssl rand -hex 32)" -e DEMO_MODE=true -e ALLOW_UNVERIFIED=true smartpc-api
+```
+
+Leave out the two demo settings for a real catalog. The image has not been built or run yet.
 
 ## Deployment
 
@@ -169,7 +186,7 @@ bcrypt password hashing · JWT bearer auth with DB role re-check · all admin ro
 
 ## Measured / not measured
 
-* **Measured:** recommendation latency on a 300-part *synthetic* in-memory catalog (`scripts/bench.py`): median 0.05–0.29 s, max 0.57 s on a dev laptop (single process). 84 backend tests pass.
+* **Measured:** recommendation latency on a 300-part *synthetic* in-memory catalog (`scripts/bench.py`): median 0.05–0.29 s, max 0.57 s on a dev laptop (single process). 92 backend tests pass.
 * **Not measured:** initial page load, 50-user concurrency, PostgreSQL behaviour, mobile layout on real devices. Playwright specs exist in `frontend/e2e/` but **were not run** (browsers not installed).
 
 ## Not implemented / remaining

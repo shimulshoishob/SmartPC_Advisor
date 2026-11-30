@@ -45,6 +45,9 @@ class MotherboardSpecs(_S):
     wifi: bool | None = None
     supported_cpu_series: list[str] | None = None
     bios_update_cpu_series: list[str] | None = None
+    bios_flashback: bool | None = None     # can flash the BIOS without a supported CPU
+    m2_pcie_gen: int | None = None         # fastest PCIe generation of any M.2 slot
+    m2_sharing_note: str | None = None     # documented lane/port sharing, in the manufacturer's terms
 
 
 class RAMSpecs(_S):
@@ -55,6 +58,7 @@ class RAMSpecs(_S):
     cl: int | None = None
     dimm_type: str | None = None
     rgb: bool | None = None
+    height_mm: int | None = None
 
 
 class StorageSpecs(_S):
@@ -64,6 +68,7 @@ class StorageSpecs(_S):
     form_factor: str | None = None  # M.2 2280 | 2.5 | 3.5
     read_mbps: int | None = None
     write_mbps: int | None = None
+    pcie_gen: int | None = None
 
 
 class PSUSpecs(_S):
@@ -89,6 +94,7 @@ class CoolerSpecs(_S):
     height_mm: int | None = None
     type: str | None = None
     radiator_mm: int | None = None
+    max_ram_height_mm: int | None = None   # tallest memory that fits under the cooler
 
 
 SPEC_MODELS = {"cpu": CPUSpecs, "gpu": GPUSpecs, "motherboard": MotherboardSpecs, "ram": RAMSpecs,

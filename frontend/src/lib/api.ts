@@ -1,8 +1,9 @@
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-/** Uploaded images are served by the backend, which can resize them; other image paths are used as they are. */
-export const imageSrc = (url: string, width?: 160 | 640 | 1280) =>
-  url.startsWith("/uploads/") ? API + url + (width ? `?w=${width}` : "") : url;
+/** Uploaded images are served by the backend, which can resize them (`square` pads to a uniform
+ *  white square without cropping); other image paths are used as they are. */
+export const imageSrc = (url: string, width?: 160 | 640 | 1280, square = false) =>
+  url.startsWith("/uploads/") ? API + url + (width ? `?w=${width}${square ? "&fit=square" : ""}` : "") : url;
 
 const TIMEOUT_MS = 20_000;
 const RETRY_DELAYS_MS = [400, 1500];

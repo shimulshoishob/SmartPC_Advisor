@@ -42,27 +42,49 @@ def save(data: bytes, ext: str) -> str:
     return URL_PREFIX + name
 
 
-def _variant_path(name: str, width: int) -> Path:
-    return Path(settings.upload_dir) / "resized" / str(width) / f"{Path(name).stem}.webp"
+def _variant_path(name: str, width: int, square: bool = False, fmt: str = "webp") -> Path:
+    kind = f"{width}-square" if square else str(width)
+    return Path(settings.upload_dir) / "resized" / kind / f"{Path(name).stem}.{fmt}"
 
 
-def resized(name: str, width: int) -> Path:
-    """A smaller WebP copy of an uploaded image, made on first request and then reused.
-    Falls back to the original if it cannot be resized or the copy would not be smaller."""
+def _on_white(im: Image.Image) -> Image.Image:
+    flat = Image.new("RGB", im.size, "white")
+    flat.paste(im, mask=im.getchannel("A") if im.mode == "RGBA" else None)
+    return flat
+
+
+def resized(name: str, width: int, square: bool = False, fmt: str = "webp") -> Path:
+    """A copy of an uploaded image made on first request and then reused.
+
+    square=True centres the whole photo on a white width×width canvas, so every product card
+    has the same shape and nothing is cropped. Falls back to the original if the file cannot
+    be processed, or if a plain smaller copy would not actually be smaller."""
     original = folder() / name
-    target = _variant_path(name, width)
+    target = _variant_path(name, width, square, fmt)
     if target.exists():
         return target
     temporary = target.with_name(f"{uuid.uuid4().hex}.tmp")
     try:
         with Image.open(original) as im:
             im = ImageOps.exif_transpose(im)
-            im.thumbnail((width, width * 2))
             if im.mode not in ("RGB", "RGBA"):
                 im = im.convert("RGBA")
+            if square:
+                inner = round(width * 0.92)  # a small margin around the product
+                fitted = ImageOps.contain(im, (inner, inner), Image.Resampling.LANCZOS)  # also enlarges small photos
+                canvas = Image.new("RGBA", (width, width), (255, 255, 255, 255))
+                canvas.alpha_composite(fitted.convert("RGBA"), ((width - fitted.width) // 2, (width - fitted.height) // 2))
+                im = canvas.convert("RGB")
+            else:
+                im.thumbnail((width, width * 2))
+            if fmt == "jpg" and im.mode == "RGBA":
+                im = _on_white(im)
             target.parent.mkdir(parents=True, exist_ok=True)
-            im.save(temporary, "WEBP", quality=82, method=4)
-        if temporary.stat().st_size >= original.stat().st_size:
+            if fmt == "jpg":
+                im.save(temporary, "JPEG", quality=85, optimize=True)
+            else:
+                im.save(temporary, "WEBP", quality=82, method=4)
+        if not square and fmt == "webp" and temporary.stat().st_size >= original.stat().st_size:
             temporary.unlink()
             return original
         os.replace(temporary, target)  # atomic: readers never see a half-written file
@@ -78,4 +100,6 @@ def delete(url: str) -> None:
         name = Path(url).name
         (folder() / name).unlink(missing_ok=True)
         for width in WIDTHS:
-            _variant_path(name, width).unlink(missing_ok=True)
+            for square in (False, True):
+                for fmt in ("webp", "jpg"):
+                    _variant_path(name, width, square, fmt).unlink(missing_ok=True)
