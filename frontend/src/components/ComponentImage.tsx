@@ -19,13 +19,21 @@ function Fan({ x, y, r, accent }: { x: number; y: number; r: number; accent: str
 }
 
 function Credit({ photo, links }: { photo: Photo; links: boolean }) {
-  const link = (href: string, text: string) => links
+  const { author, license, source, note } = photo;
+  const credited = Boolean(author || license || source);
+  if (!credited && !note) return null;
+  const link = (href: string | undefined, text: string) => links && href
     ? <a className="underline" href={href} target="_blank" rel="noopener noreferrer">{text}</a>
     : text;
   return (
     <figcaption className="meta mt-1.5">
-      {photo.note && <span className="block font-medium text-warn">{photo.note}</span>}
-      {link(photo.source, "Photo")}: {photo.author} · {link(LICENSE_URL[photo.license], photo.license)}{links ? " · resized, via Wikimedia Commons" : ""}
+      {note && <span className="block font-medium text-warn">{note}</span>}
+      {credited && <>
+        {link(source, "Photo")}
+        {author && `: ${author}`}
+        {license && <> · {link(LICENSE_URL[license], license)}</>}
+        {links && source?.startsWith("https://commons.wikimedia.org/") && " · resized, via Wikimedia Commons"}
+      </>}
     </figcaption>
   );
 }

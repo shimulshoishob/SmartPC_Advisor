@@ -1,14 +1,19 @@
 /**
- * Bundled photos from Wikimedia Commons, keyed by component name ("brand model").
- * Files live in public/components/. Most licences require the credit to stay visible.
- * A component's own `image_url` (set by an admin) takes priority over these.
- * Keep public/components/CREDITS.md in step with this list.
+ * Component photos, keyed by component name ("brand model", exactly as the app shows it).
+ * Files live in public/components/. A component's own `image_url` (set by an admin) takes priority.
+ *
+ * To add your own photo, copy it into public/components/ and add one line to PHOTOS:
+ *   "NZXT H510": { src: "/components/nzxt-h510.jpg" },
+ *
+ * Someone else's photo: only use it if you are allowed to, fill in author, license and source
+ * (most licences require the credit to stay visible), and add it to public/components/CREDITS.md.
  */
 export type Photo = {
   src: string;
-  author: string;
-  license: keyof typeof LICENSE_URL;
-  source: string;
+  author?: string;
+  license?: keyof typeof LICENSE_URL;
+  /** Page the photo came from. */
+  source?: string;
   /** Shown when the photo is not exactly the listed product. */
   note?: string;
 };
