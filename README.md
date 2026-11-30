@@ -20,6 +20,14 @@ The system uses a **rule-based recommendation and scoring approach instead of AI
 
 Requirements: Python 3.11+, Node 20+.
 
+Run everything with one command from the project folder (installs on first run, starts both servers, opens the browser; Ctrl+C stops them):
+
+```bash
+python3 run.py
+```
+
+Or start each part manually:
+
 ```bash
 # 1) Backend
 cd backend

@@ -1,0 +1,14 @@
+# SmartPC Advisor requirements
+#
+# Needed on your computer first:
+#   Python 3.11 or newer
+#   Node.js 20 or newer (includes npm)
+#
+# Easiest way to install and run everything:
+#   python3 run.py
+#
+# Python (backend) packages are listed in backend/requirements.txt and included below.
+# JavaScript (frontend) packages are listed in frontend/package.json; pip cannot
+# install them, run.py does it with `npm install`.
+
+-r backend/requirements.txt
