@@ -1,0 +1,13 @@
+# Images that `python -m app.cli import-images` leaves out, one "folder/file" per line.
+# The files themselves are kept. Delete a line and run the import again to include it.
+05_AMD_Ryzen_7_7700/02.jpg                      # shop advert for a whole PC
+05_AMD_Ryzen_7_7700/04.jpg                      # box of a 3D V-Cache model, not the 7700
+05_AMD_Ryzen_7_7700/05.jpg                      # photo of a whole PC
+07_AMD_Ryzen_9_7900/02.jpg                      # box of a 3D V-Cache model, not the 7900
+07_AMD_Ryzen_9_7900/04.jpg                      # photo of a PC case
+14_NVIDIA_GeForce_RTX_4060_Ti_8GB_reference_spec/02.jpg   # RTX 4060, not the 4060 Ti
+14_NVIDIA_GeForce_RTX_4060_Ti_8GB_reference_spec/03.jpg   # RTX 4060, not the 4060 Ti
+25_MSI_PRO_B650M-A_WIFI/04.jpg                  # PRO B650-A, a different board
+26_Gigabyte_B760M_DS3H_DDR4/04.jpg              # B760M C, a different board
+44_NZXT_H510/04.jpg                             # a different NZXT case
+49_Thermalright_Peerless_Assassin_120_SE/05.jpg # a different cooler (has a display)

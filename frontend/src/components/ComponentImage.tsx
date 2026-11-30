@@ -1,8 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LABEL } from "@/lib/format";
 import { LICENSE_URL, PHOTOS, type Photo } from "@/lib/componentPhotos";
 import { imageSrc } from "@/lib/api";
+import { SLIDE_MS, prefersReducedMotion } from "@/lib/slideshow";
+import { PreviewDialog } from "@/components/PreviewDialog";
 
 const BRAND_COLOR: Record<string, string> = { AMD: "#c8102e", Intel: "#0071c5", NVIDIA: "#5a9400" };
 const BODY = "#2c2c2e", EDGE = "#48484a", METAL = "#c7c7cc", LIGHT = "#e5e5ea", GOLD = "#d4a843";
@@ -118,44 +120,89 @@ type Props = {
   url?: string | null;
   className?: string;
   creditLinks?: boolean;
-  /** Show thumbnails to switch between uploaded photos. Do not use inside a link. */
+  /** Show thumbnails and a pause button under the photo. */
   gallery?: boolean;
 };
 
+/** A component's photo. Several photos change automatically; clicking opens a large preview.
+ *  Contains buttons, so do not place it inside a link. */
 export function ComponentImage({ category, brand, name, images, url, className = "h-40", creditLinks = false, gallery = false }: Props) {
   const [failed, setFailed] = useState<string | null>(null);
   const [picked, setPicked] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
   const uploaded = images?.length ? images : null;
-  const shown = uploaded ? (uploaded[picked] ?? uploaded[0]) : null;
+  const count = uploaded?.length ?? 0;
+  const index = picked < count ? picked : 0;
   const bundled = uploaded || url ? undefined : PHOTOS[name];
-  const raw = shown?.url || url || bundled?.src;
+  const raw = uploaded?.[index].url || url || bundled?.src;
   const src = raw ? imageSrc(raw) : null;
   const photo = src && failed !== src ? src : null;
+  const slides = uploaded ? uploaded.map((i) => imageSrc(i.url)) : photo ? [photo] : [];
   const type = CATEGORY_LABEL[category] ?? category;
+
+  useEffect(() => { if (prefersReducedMotion()) setPaused(true); }, []);
+  // only run the slideshow while the photo is on screen
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  const playing = count > 1 && visible && !paused && !hover && !preview;
+  // load the next photo ahead of time so the change does not flash an empty frame
+  const next = playing ? slides[(index + 1) % count] : null;
+  useEffect(() => {
+    if (!next) return;
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.src = next;
+  }, [next]);
+  useEffect(() => {
+    if (!playing) return;
+    const t = setTimeout(() => setPicked((index + 1) % count), SLIDE_MS);
+    return () => clearTimeout(t);
+  }, [playing, index, count]);
+
   return (
-    <figure className="mb-4">
-      <div className={`relative overflow-hidden rounded-xl bg-surface ${className}`}>
+    <figure ref={ref} className="mb-4">
+      <div className={`group relative overflow-hidden rounded-xl bg-surface ${className}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
         {photo
-          ? <img src={photo} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="h-full w-full object-contain p-3" />
+          ? <button type="button" className="block h-full w-full cursor-zoom-in" aria-label={`Preview photos of ${name}`} onClick={() => setPreview(true)}>
+              <img key={photo} src={photo} alt={name} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="fade-in h-full w-full object-contain p-3" />
+              <span aria-hidden className="meta absolute right-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 opacity-0 shadow-sm group-focus-within:opacity-100 group-hover:opacity-100">Preview</span>
+            </button>
           : <>
             <svg viewBox="0 0 200 140" role="img" aria-label={`${type} illustration, not a product photo`} className="h-full w-full p-2">
               <Art category={category} accent={BRAND_COLOR[brand] ?? "#0071e3"} />
             </svg>
             <span className="meta absolute bottom-1.5 right-2.5" aria-hidden>Illustration</span>
           </>}
-        {!gallery && uploaded && uploaded.length > 1 && <span className="meta absolute bottom-1.5 right-2.5 rounded-full bg-white/90 px-2">{uploaded.length} photos</span>}
+        {count > 1 && <span className="meta pointer-events-none absolute bottom-1.5 right-2.5 rounded-full bg-white/90 px-2 tabular-nums">{index + 1} / {count}</span>}
       </div>
-      {gallery && uploaded && uploaded.length > 1 && (
-        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-          {uploaded.map((img, i) => (
-            <button key={img.id} type="button" aria-label={`Show photo ${i + 1} of ${uploaded.length}`} aria-pressed={shown?.id === img.id} onClick={() => setPicked(i)}
-              className={`h-16 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-surface ${shown?.id === img.id ? "border-accent" : "border-transparent"}`}>
-              <img src={imageSrc(img.url)} alt="" className="h-full w-full object-contain" />
-            </button>
-          ))}
-        </div>
+      {gallery && count > 1 && uploaded && (
+        <>
+          <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+            {uploaded.map((img, i) => (
+              <button key={img.id} type="button" aria-label={`Show photo ${i + 1} of ${count}`} aria-pressed={index === i} onClick={() => setPicked(i)}
+                className={`h-16 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-surface ${index === i ? "border-accent" : "border-transparent"}`}>
+                <img src={imageSrc(img.url)} alt="" className="h-full w-full object-contain" />
+              </button>
+            ))}
+          </div>
+          <button type="button" className="meta mt-1 underline" onClick={() => setPaused(!paused)}>{paused ? "Play slideshow" : "Pause slideshow"}</button>
+        </>
       )}
       {photo && bundled && <Credit photo={bundled} links={creditLinks} />}
+      {preview && slides.length > 0 && (
+        <PreviewDialog name={name} slides={slides} start={uploaded ? index : 0} onClose={() => setPreview(false)}>
+          {bundled && <Credit photo={bundled} links />}
+        </PreviewDialog>
+      )}
     </figure>
   );
 }

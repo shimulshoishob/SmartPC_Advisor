@@ -1,6 +1,9 @@
+import json
 from pathlib import Path
 
 from app import images
+from app.db import SessionLocal
+from app.import_images import import_folder
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
 JPG = b"\xff\xd8\xff\xe0" + b"0" * 64
@@ -71,3 +74,21 @@ def test_browser_may_send_delete(client):
     r = client.options("/api/admin/images/1", headers={**ORIGIN, "Access-Control-Request-Method": "DELETE",
                                                         "Access-Control-Request-Headers": "authorization"})
     assert r.status_code == 200 and "DELETE" in r.headers["access-control-allow-methods"]
+
+
+def test_folder_import_skips_listed_files_and_is_repeatable(client, tmp_path):
+    name = client.get("/api/components/5").json()["name"]
+    (tmp_path / "five").mkdir()
+    for file, data in [("01.png", PNG), ("02.jpg", JPG), ("03.jpg", JPG + b"unwanted"), ("04.jpg", b"not an image")]:
+        (tmp_path / "five" / file).write_bytes(data)
+    files = [f"any/prefix/five/0{n}" for n in ("1.png", "2.jpg", "3.jpg", "4.jpg")]
+    (tmp_path / "manifest.json").write_text(json.dumps([{"name": name, "files": files}, {"name": "No Such Part", "files": []}]))
+    (tmp_path / "skip.txt").write_text("# comment\nfive/03.jpg  # wrong product\n")
+    with SessionLocal() as db:
+        first = import_folder(db, tmp_path)
+    assert (first["added"], first["skipped"], len(first["problems"])) == (2, 1, 2), first
+    assert [client.get(i["url"]).content for i in listed(client, 5)] == [PNG, JPG]
+    with SessionLocal() as db:
+        again = import_folder(db, tmp_path)
+    assert (again["added"], again["already_present"]) == (0, 2)
+    assert len(listed(client, 5)) == 2

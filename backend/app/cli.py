@@ -1,12 +1,14 @@
-"""python -m app.cli init-db | seed-demo | create-admin <email> [password]"""
+"""python -m app.cli init-db | seed-demo | create-admin <email> [password] | import-images [folder]"""
 import getpass
 import sys
+from pathlib import Path
 
 from sqlalchemy import select
 
 from . import models as m
 from .config import settings
 from .db import Base, SessionLocal, engine
+from .import_images import import_folder
 from .security import hash_password
 from .seed import seed_demo, seed_reference
 
@@ -31,6 +33,14 @@ def main():
             db.add(m.User(email=email, password_hash=hash_password(pw), role="admin"))
             db.commit()
             print("Admin created.")
+        elif cmd == "import-images":
+            root = Path(sys.argv[2] if len(sys.argv) > 2 else "../component_images")
+            if not (root / "manifest.json").is_file():
+                sys.exit(f"No manifest.json in {root.resolve()}")
+            r = import_folder(db, root)
+            print(f"Images added: {r['added']}, already present: {r['already_present']}, skipped (skip.txt): {r['skipped']}")
+            for problem in r["problems"]:
+                print("  problem:", problem)
         else:
             sys.exit(__doc__)
 

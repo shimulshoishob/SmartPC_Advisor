@@ -15,5 +15,7 @@ body { @apply bg-white text-ink font-sans; }
   .h2 { @apply text-2xl sm:text-4xl font-semibold tracking-tight; }
   .meta { @apply text-xs text-muted; }
 }
+.fade-in { animation: fade-in .5s ease; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .skeleton { @apply animate-pulse rounded-xl bg-surface; }

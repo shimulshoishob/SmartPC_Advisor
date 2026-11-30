@@ -21,7 +21,7 @@ function Compare() {
   if (!data) return <Skeleton className="mt-12 h-96" />;
   const B = data.builds, best = data.best;
   const row = (label: string, f: (b: any) => React.ReactNode, hi?: string) => (
-    <tr className="border-t border-line"><th scope="row" className="py-3 pr-4 text-left text-sm font-normal text-muted">{label}</th>
+    <tr key={label} className="border-t border-line"><th scope="row" className="py-3 pr-4 text-left text-sm font-normal text-muted">{label}</th>
       {B.map((b: any) => <td key={b.id} className={`py-3 pr-4 text-sm ${hi && best[hi] === b.id ? "font-semibold text-ok" : ""}`}>{f(b)}{hi && best[hi] === b.id ? " ✓" : ""}</td>)}</tr>);
   return (
     <div className="py-12">

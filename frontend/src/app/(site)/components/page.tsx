@@ -43,14 +43,17 @@ function Catalog() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {!data && !err && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-80" />)}
         {data?.items.map((c: any) => (
-          <Link key={c.id} href={`/components/${c.id}`} className="card block transition hover:shadow-md">
+          <article key={c.id} className="card transition hover:shadow-md">
             <ComponentImage category={c.category} brand={c.brand} name={c.name} images={c.images} url={c.image_url} className="h-40" />
+            <Link href={`/components/${c.id}`} className="block">
             <div className="meta">{c.brand}</div>
             <h2 className="mt-1 font-semibold">{c.model}</h2>
             <div className="mt-3 text-xl font-semibold tabular-nums">{c.price != null ? bdt(c.price) : "No price recorded"}</div>
             <div className="meta">{c.price != null ? `Recorded ${fmtDate(c.price_recorded_at)}` : ""}{c.is_demo ? " · demo placeholder" : ""}{c.price_stale ? " · ⚠ may be outdated" : ""}</div>
             {!c.verified && <div className="meta mt-1">Specifications not yet reviewed</div>}
-          </Link>
+            <span className="mt-3 inline-block text-sm font-medium text-accent">View details →</span>
+            </Link>
+          </article>
         ))}
       </div>
       {data && !data.items.length && <p className="mt-10 text-center text-muted">No components match. Try clearing the search or brand filter.</p>}
