@@ -11,7 +11,7 @@ The system uses a **rule-based recommendation and scoring approach instead of AI
 
 | | |
 |---|---|
-| Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 71 automated tests passing** |
+| Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 76 automated tests passing** |
 | Frontend | Next.js 15 + React 19 + TypeScript + Tailwind — **builds, 3 unit tests passing; core flow verified manually in a browser** |
 | Database | SQLite for local dev, PostgreSQL via `DATABASE_URL` (**PostgreSQL not exercised in this environment**) |
 | Catalog | **Demo only.** ~50 parts with *unreviewed* specs and *placeholder* prices. See "Data honesty" below |
@@ -49,7 +49,7 @@ npm run dev                      # http://localhost:3000
 Tests and measurements:
 
 ```bash
-cd backend && PYTHONPATH=. pytest -q          # 71 tests
+cd backend && PYTHONPATH=. pytest -q          # 76 tests
 cd backend && PYTHONPATH=. python scripts/bench.py   # recommendation latency on a 300-part synthetic catalog
 cd frontend && npm test                       # vitest
 cd frontend && npx playwright install chromium && npm run build && npm start & npm run e2e   # needs backend running
@@ -148,7 +148,7 @@ classDiagram
 Public: `GET /api/meta · /api/categories · /api/components[?category,q,brand,min_price,max_price,sort,page] · /api/components/{id} · /api/components/{id}/prices · /api/components/{id}/alternatives · /api/benchmarks · /api/data-sources · /api/recommendations/minimum-budget`
 `POST /api/recommendations · /api/compatibility/check · /api/builds/compare · /api/builds/{id}/swap` · `GET /api/builds/{id} · /api/builds/{id}/pdf`
 
-Admin (JWT, role re-checked in the DB): `POST /api/auth/login`, `POST /api/admin/components|sources|price-records|benchmarks|compatibility-rules`, `PATCH /api/admin/components/{id}|compatibility-rules/{id}|scoring-weights`, `POST /api/admin/price-records/{id}/outdated`, `GET /api/admin/dashboard|audit-events|compatibility-rules`.
+Admin (JWT, role re-checked in the DB): `POST /api/auth/login`, `POST /api/admin/components|sources|price-records|benchmarks|compatibility-rules`, `PATCH /api/admin/components/{id}|compatibility-rules/{id}|scoring-weights`, `POST /api/admin/components/{id}/images` (raw JPEG, PNG or WebP body, 5 MB max, 10 per component), `POST /api/admin/images/{id}/primary`, `DELETE /api/admin/images/{id}`, `POST /api/admin/price-records/{id}/outdated`, `GET /api/admin/dashboard|audit-events|compatibility-rules`.
 
 Notes: `POST /api/builds` is intentionally **not** implemented (405) — builds are created only by the engine (`/recommendations`, `/swap`) so snapshots cannot be forged. Paths are `/api/...` (not yet versioned `/api/v1`).
 
@@ -167,12 +167,13 @@ bcrypt password hashing · JWT bearer auth with DB role re-check · all admin ro
 
 ## Measured / not measured
 
-* **Measured:** recommendation latency on a 300-part *synthetic* in-memory catalog (`scripts/bench.py`): median 0.05–0.29 s, max 0.57 s on a dev laptop (single process). 71 backend tests pass.
+* **Measured:** recommendation latency on a 300-part *synthetic* in-memory catalog (`scripts/bench.py`): median 0.05–0.29 s, max 0.57 s on a dev laptop (single process). 76 backend tests pass.
 * **Not measured:** initial page load, 50-user concurrency, PostgreSQL behaviour, mobile layout on real devices. Playwright specs exist in `frontend/e2e/` but **were not run** (browsers not installed).
 
 ## Not implemented / remaining
 
-* Admin UI covers dashboard, data-quality list, verify, price entry, scoring weights, rule toggles, audit log. **Component/source/benchmark creation is API-only** (no forms); no image upload.
+* Admin UI covers dashboard, component images, data-quality list, verify, price entry, scoring weights, rule toggles, audit log. **Component/source/benchmark creation is API-only** (no forms).
+* Uploaded images are stored in `backend/uploads/` (ignored by git, set `UPLOAD_DIR` to change); back them up with the database.
 * No real data: Bangladesh retailer prices, verified specs, benchmark imports, price history (needs permitted feeds/imports).
 * No user accounts (saved builds are per-browser). No Bangla UI (English only; strings are not yet externalised). No budget-increase "what changes" table beyond the minimum-budget diagnosis.
 * GPU thickness, lane-sharing restrictions and PSU quality evidence are not modelled; CPU/chipset support relies on series lists.

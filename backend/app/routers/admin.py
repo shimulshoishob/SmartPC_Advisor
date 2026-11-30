@@ -1,13 +1,13 @@
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from .. import models as m, services as svc
+from .. import images, models as m, services as svc
 from ..config import settings
 from ..db import get_db
 from ..schemas import (BenchmarkIn, ComponentIn, ComponentPatch, LoginIn, PriceIn, RuleIn, RulePatch, SourceIn, WeightsIn)
@@ -69,6 +69,64 @@ def patch_component(cid: int, body: ComponentPatch, db: Session = Depends(get_db
         setattr(c, k, v)
     svc.audit(db, admin.email, "update", "component", c.id, {"fields": sorted(data)})
     db.commit()
+    return {"ok": True}
+
+
+async def image_body(request: Request) -> bytes:
+    """The raw request body is the image file. Stop reading as soon as it is too large."""
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > images.MAX_BYTES:
+            raise HTTPException(413, f"Image is larger than {images.MAX_BYTES // (1024 * 1024)} MB")
+    return bytes(data)
+
+
+@router.post("/components/{cid}/images", status_code=201)
+def add_image(cid: int, data: bytes = Depends(image_body), db: Session = Depends(get_db), admin=Depends(current_admin)):
+    c = db.get(m.Component, cid)
+    if not c:
+        raise HTTPException(404, "Component not found")
+    ext = images.detect_extension(data)
+    if not ext:
+        raise HTTPException(415, "Only JPEG, PNG or WebP images are accepted")
+    if len(c.images) >= images.MAX_PER_COMPONENT:
+        raise HTTPException(409, f"A component can have at most {images.MAX_PER_COMPONENT} images")
+    position = max((i.position for i in c.images), default=-1) + 1
+    img = m.ComponentImage(component_id=cid, url=images.save(data, ext), position=position, created_by=admin.email)
+    try:
+        db.add(img)
+        db.flush()
+        svc.audit(db, admin.email, "create", "component_image", img.id, {"component_id": cid})
+        db.commit()
+    except Exception:
+        images.delete(img.url)  # do not leave an orphaned file behind
+        raise
+    return {"id": img.id, "url": img.url}
+
+
+@router.post("/images/{iid}/primary")
+def make_primary_image(iid: int, db: Session = Depends(get_db), admin=Depends(current_admin)):
+    img = db.get(m.ComponentImage, iid)
+    if not img:
+        raise HTTPException(404, "Image not found")
+    first = db.scalar(select(func.min(m.ComponentImage.position)).where(m.ComponentImage.component_id == img.component_id))
+    img.position = first - 1
+    svc.audit(db, admin.email, "set_primary", "component_image", iid, {"component_id": img.component_id})
+    db.commit()
+    return {"ok": True}
+
+
+@router.delete("/images/{iid}")
+def delete_image(iid: int, db: Session = Depends(get_db), admin=Depends(current_admin)):
+    img = db.get(m.ComponentImage, iid)
+    if not img:
+        raise HTTPException(404, "Image not found")
+    url, cid = img.url, img.component_id
+    db.delete(img)
+    svc.audit(db, admin.email, "delete", "component_image", iid, {"component_id": cid})
+    db.commit()
+    images.delete(url)
     return {"ok": True}
 
 

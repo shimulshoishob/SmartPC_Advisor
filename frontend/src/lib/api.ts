@@ -1,5 +1,8 @@
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/** Uploaded images are served by the backend; other image paths are used as they are. */
+export const imageSrc = (url: string) => (url.startsWith("/uploads/") ? API + url : url);
+
 export async function api<T = any>(path: string, init: RequestInit = {}, token?: string): Promise<T> {
   const headers: Record<string, string> = { "Content-Type": "application/json", ...(init.headers as any) };
   if (token) headers.Authorization = `Bearer ${token}`;

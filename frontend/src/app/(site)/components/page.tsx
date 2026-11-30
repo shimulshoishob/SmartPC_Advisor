@@ -44,7 +44,7 @@ function Catalog() {
         {!data && !err && Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-80" />)}
         {data?.items.map((c: any) => (
           <Link key={c.id} href={`/components/${c.id}`} className="card block transition hover:shadow-md">
-            <ComponentImage category={c.category} brand={c.brand} name={c.name} url={c.image_url} className="h-40" />
+            <ComponentImage category={c.category} brand={c.brand} name={c.name} images={c.images} url={c.image_url} className="h-40" />
             <div className="meta">{c.brand}</div>
             <h2 className="mt-1 font-semibold">{c.model}</h2>
             <div className="mt-3 text-xl font-semibold tabular-nums">{c.price != null ? bdt(c.price) : "No price recorded"}</div>

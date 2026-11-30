@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { CATEGORY_LABEL } from "@/lib/format";
 import { LICENSE_URL, PHOTOS, type Photo } from "@/lib/componentPhotos";
+import { imageSrc } from "@/lib/api";
 
 const BRAND_COLOR: Record<string, string> = { AMD: "#c8102e", Intel: "#0071c5", NVIDIA: "#5a9400" };
 const BODY = "#2c2c2e", EDGE = "#48484a", METAL = "#c7c7cc", LIGHT = "#e5e5ea", GOLD = "#d4a843";
@@ -110,10 +111,25 @@ function Art({ category, accent }: { category: string; accent: string }) {
   }
 }
 
-export function ComponentImage({ category, brand, name, url, className = "h-40", creditLinks = false }: { category: string; brand: string; name: string; url?: string | null; className?: string; creditLinks?: boolean }) {
+type Props = {
+  category: string; brand: string; name: string;
+  /** Photos uploaded by an admin, main one first. They take priority over everything else. */
+  images?: { id: number; url: string }[];
+  url?: string | null;
+  className?: string;
+  creditLinks?: boolean;
+  /** Show thumbnails to switch between uploaded photos. Do not use inside a link. */
+  gallery?: boolean;
+};
+
+export function ComponentImage({ category, brand, name, images, url, className = "h-40", creditLinks = false, gallery = false }: Props) {
   const [failed, setFailed] = useState<string | null>(null);
-  const bundled = url ? undefined : PHOTOS[name];
-  const src = url || bundled?.src;
+  const [picked, setPicked] = useState(0);
+  const uploaded = images?.length ? images : null;
+  const shown = uploaded ? (uploaded[picked] ?? uploaded[0]) : null;
+  const bundled = uploaded || url ? undefined : PHOTOS[name];
+  const raw = shown?.url || url || bundled?.src;
+  const src = raw ? imageSrc(raw) : null;
   const photo = src && failed !== src ? src : null;
   const type = CATEGORY_LABEL[category] ?? category;
   return (
@@ -127,7 +143,18 @@ export function ComponentImage({ category, brand, name, url, className = "h-40",
             </svg>
             <span className="meta absolute bottom-1.5 right-2.5" aria-hidden>Illustration</span>
           </>}
+        {!gallery && uploaded && uploaded.length > 1 && <span className="meta absolute bottom-1.5 right-2.5 rounded-full bg-white/90 px-2">{uploaded.length} photos</span>}
       </div>
+      {gallery && uploaded && uploaded.length > 1 && (
+        <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+          {uploaded.map((img, i) => (
+            <button key={img.id} type="button" aria-label={`Show photo ${i + 1} of ${uploaded.length}`} aria-pressed={shown?.id === img.id} onClick={() => setPicked(i)}
+              className={`h-16 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-surface ${shown?.id === img.id ? "border-accent" : "border-transparent"}`}>
+              <img src={imageSrc(img.url)} alt="" className="h-full w-full object-contain" />
+            </button>
+          ))}
+        </div>
+      )}
       {photo && bundled && <Credit photo={bundled} links={creditLinks} />}
     </figure>
   );

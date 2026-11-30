@@ -4,6 +4,8 @@
 !.env.example
 backend/.venv/
 backend/*.db
+backend/uploads/
+backend/test_uploads/
 __pycache__/
 .pytest_cache/
 frontend/node_modules/

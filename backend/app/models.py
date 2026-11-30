@@ -57,7 +57,20 @@ class Component(Base):
     spec_source: Mapped[DataSource | None] = relationship()
     prices: Mapped[list["PriceRecord"]] = relationship(back_populates="component", order_by="PriceRecord.recorded_at")
     benchmarks: Mapped[list["BenchmarkRecord"]] = relationship(back_populates="component")
+    images: Mapped[list["ComponentImage"]] = relationship(cascade="all, delete-orphan",
+                                                          order_by="(ComponentImage.position, ComponentImage.id)")
     __table_args__ = (UniqueConstraint("category", "brand", "model"), Index("ix_comp_cat_active", "category", "active"))
+
+
+class ComponentImage(Base):
+    """An uploaded photo. The lowest position is the main image."""
+    __tablename__ = "component_images"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    component_id: Mapped[int] = mapped_column(ForeignKey("components.id", ondelete="CASCADE"), index=True)
+    url: Mapped[str] = mapped_column(String(1000))
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class PriceRecord(Base):

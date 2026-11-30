@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, post } from "@/lib/api";
 import { Notice } from "@/components/ui";
+import { ImageManager } from "@/components/ImageManager";
 
 export default function Admin() {
   const [token, setToken] = useState("");
@@ -43,6 +44,8 @@ export default function Admin() {
           {[["Components", dash.total_components], ["Price records", dash.price_records], ["Inactive", dash.inactive], ["Builds generated", dash.recommendations_generated]].map(([l, v]) => <div key={l as string} className="card"><div className="meta">{l}</div><div className="text-2xl font-semibold">{v}</div></div>)}
         </div>
         <p className="meta">By category: {Object.entries(dash.by_category).map(([k, v]) => `${k} ${v}`).join(" · ")}</p>
+
+        <ImageManager token={token} onChange={() => load(token)} />
 
         <section className="card"><h2 className="text-xl font-semibold">Data quality</h2>
           {[["unverified", "Unverified components"], ["stale_or_missing_prices", "Stale or missing prices"], ["incomplete_specs", "Incomplete specifications"], ["missing_sources", "Missing data source"]].map(([k, t]) => (

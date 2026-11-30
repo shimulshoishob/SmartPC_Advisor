@@ -5,6 +5,10 @@ const STEPS = [
   ["2", "Choose your workload", "Gaming, programming, editing, office or general use."],
   ["3", "Get a verified build", "Compatible parts, total price, power estimate and a reason for every choice."],
 ];
+const PARTS = [
+  ["cpu", "CPU"], ["gpu", "GPU"], ["motherboard", "Motherboard"], ["ram", "RAM"],
+  ["storage", "Storage"], ["psu", "PSU"], ["case", "Case"], ["cooler", "Cooler"],
+];
 const FEATURES = [
   ["Build to your budget", "Recommendations never exceed your budget. If it cannot work, we show the shortfall and what drives the cost."],
   ["Compatibility you can trust", "Sockets, memory, clearances, connectors and power are checked by the server. Missing data is shown as “not verified”, never assumed fine."],
@@ -33,11 +37,11 @@ export default function Home() {
           <Link href="/build" className="btn-primary text-base">Build My PC</Link>
           <Link href="/components" className="btn-ghost text-base">Explore Components</Link>
         </div>
-        <div className="mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Example configuration layout">
-          {["CPU", "GPU", "Motherboard", "RAM", "Storage", "PSU", "Case", "Cooler"].map((c) => (
-            <div key={c} className="rounded-xl border border-line bg-surface px-3 py-5 text-sm text-muted">{c}</div>
+        <nav className="mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Browse components by type">
+          {PARTS.map(([id, label]) => (
+            <Link key={id} href={`/components?category=${id}`} className="rounded-xl border border-line bg-surface px-3 py-5 text-sm text-muted transition hover:border-accent hover:text-accent">{label}</Link>
           ))}
-        </div>
+        </nav>
       </section>
 
       <section className="py-16">

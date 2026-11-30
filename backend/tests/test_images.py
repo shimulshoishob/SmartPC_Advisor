@@ -1,0 +1,73 @@
+from pathlib import Path
+
+from app import images
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+JPG = b"\xff\xd8\xff\xe0" + b"0" * 64
+ORIGIN = {"Origin": "http://localhost:3000"}
+
+
+def auth(client, email="admin@test.local"):
+    r = client.post("/api/auth/login", json={"email": email, "password": "correct-horse-battery"})
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def listed(client, cid):
+    return client.get(f"/api/components/{cid}").json()["images"]
+
+
+def stored(url):
+    return Path(images.folder(), Path(url).name)
+
+
+def test_upload_requires_admin(client):
+    assert client.post("/api/admin/components/1/images", content=PNG).status_code == 401
+    assert client.post("/api/admin/components/1/images", content=PNG, headers=auth(client, "user@test.local")).status_code == 403
+    assert client.delete("/api/admin/images/1").status_code == 401
+    assert listed(client, 1) == []
+
+
+def test_multiple_images_primary_and_delete(client):
+    h = auth(client)
+    first = client.post("/api/admin/components/2/images", content=PNG, headers=h)
+    second = client.post("/api/admin/components/2/images", content=JPG, headers=h)
+    assert first.status_code == second.status_code == 201, (first.text, second.text)
+    a, b = first.json(), second.json()
+    assert a["url"].endswith(".png") and b["url"].endswith(".jpg")
+    assert [i["id"] for i in listed(client, 2)] == [a["id"], b["id"]]
+    served = client.get(a["url"])
+    assert served.content == PNG and served.headers["x-content-type-options"] == "nosniff"
+    item = next(i for i in client.get("/api/components?page_size=100").json()["items"] if i["id"] == 2)
+    assert [i["url"] for i in item["images"]] == [a["url"], b["url"]]
+
+    assert client.post(f"/api/admin/images/{b['id']}/primary", headers=h).status_code == 200
+    assert [i["id"] for i in listed(client, 2)] == [b["id"], a["id"]]
+
+    assert client.delete(f"/api/admin/images/{b['id']}", headers=h).status_code == 200
+    assert [i["id"] for i in listed(client, 2)] == [a["id"]]
+    assert not stored(b["url"]).exists() and stored(a["url"]).exists()
+    assert client.delete(f"/api/admin/images/{b['id']}", headers=h).status_code == 404
+
+
+def test_rejects_bad_uploads(client):
+    h = auth(client)
+    url = "/api/admin/components/3/images"
+    assert client.post(url, content=b"<svg onload=alert(1)>", headers={**h, "Content-Type": "image/png"}).status_code == 415
+    assert client.post(url, content=b"", headers=h).status_code == 415
+    assert client.post(url, content=PNG + b"0" * images.MAX_BYTES, headers=h).status_code == 413
+    assert client.post("/api/admin/components/999999/images", content=PNG, headers=h).status_code == 404
+    assert listed(client, 3) == []
+
+
+def test_image_limit(client):
+    h = auth(client)
+    url = "/api/admin/components/4/images"
+    for _ in range(images.MAX_PER_COMPONENT):
+        assert client.post(url, content=PNG, headers=h).status_code == 201
+    assert client.post(url, content=PNG, headers=h).status_code == 409
+
+
+def test_browser_may_send_delete(client):
+    r = client.options("/api/admin/images/1", headers={**ORIGIN, "Access-Control-Request-Method": "DELETE",
+                                                        "Access-Control-Request-Headers": "authorization"})
+    assert r.status_code == 200 and "DELETE" in r.headers["access-control-allow-methods"]

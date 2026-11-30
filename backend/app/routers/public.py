@@ -52,7 +52,8 @@ def list_components(category: str | None = None, q: str | None = None, brand: st
                     page: int = Query(1, ge=1), page_size: int = Query(24, ge=1, le=100), db: Session = Depends(get_db)):
     if category and category not in CATEGORIES:
         raise HTTPException(422, "unknown category")
-    stmt = select(m.Component).where(m.Component.active.is_(True)).options(selectinload(m.Component.prices).selectinload(m.PriceRecord.source))
+    stmt = select(m.Component).where(m.Component.active.is_(True)).options(selectinload(m.Component.prices).selectinload(m.PriceRecord.source),
+                                                                          selectinload(m.Component.images))
     if category:
         stmt = stmt.where(m.Component.category == category)
     if brand:
@@ -66,6 +67,7 @@ def list_components(category: str | None = None, q: str | None = None, brand: st
         p = d["price"]
         if (min_price is not None and (p is None or p < Decimal(str(min_price)))) or (max_price is not None and (p is None or p > Decimal(str(max_price)))):
             continue
+        d["images"] = svc.image_list(c)
         items.append(d)
     key = {"name": lambda d: d["name"].lower(), "price_asc": lambda d: (d["price"] is None, d["price"] or 0),
            "price_desc": lambda d: (d["price"] is None, -(d["price"] or 0))}[sort]
@@ -85,6 +87,7 @@ def get_component(cid: int, db: Session = Depends(get_db)):
         raise HTTPException(404, "Component not found")
     d = _public(svc.component_dict(c))
     d["price_info"] = svc.price_info(svc.latest_price(c))
+    d["images"] = svc.image_list(c)
     refs = []
     if c.spec_source:
         refs.append({"type": "specifications", "name": c.spec_source.name, "url": c.spec_url or c.spec_source.url,

@@ -29,7 +29,7 @@ export default function Detail({ params }: { params: Promise<{ id: string }> }) 
           <p className="meta mt-3">Only specifications with recorded data are shown.</p>
         </section>
         <section className="card">
-          <ComponentImage category={c.category} brand={c.brand} name={c.name} url={c.image_url} className="h-64" creditLinks />
+          <ComponentImage key={c.id} category={c.category} brand={c.brand} name={c.name} images={c.images} url={c.image_url} className="h-64" creditLinks gallery />
           <h2 className="text-xl font-semibold">Price</h2>
           {p ? <><div className="mt-3 text-3xl font-semibold tabular-nums">{bdt(p.amount)}</div>
             <PriceLine recorded={fmtDate(p.recorded_at)} source={p.source} url={p.product_url} stale={p.stale} demo={p.is_demo} />

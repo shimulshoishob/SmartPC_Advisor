@@ -1,6 +1,7 @@
 import os
+import shutil
 os.environ.update(DATABASE_URL="sqlite:///./test.db", DEMO_MODE="true", ALLOW_UNVERIFIED="true", JWT_SECRET="test-secret-test-secret-test-secret",
-                  RATE_LIMIT_PER_MINUTE="100000")
+                  RATE_LIMIT_PER_MINUTE="100000", UPLOAD_DIR="./test_uploads")
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -25,3 +26,4 @@ def client():
         os.remove("test.db")
     except OSError:
         pass
+    shutil.rmtree("test_uploads", ignore_errors=True)

@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     allow_unverified: bool = False
     admin_email: str = ""
     admin_password: str = ""
+    upload_dir: str = "uploads"  # where admin-uploaded component photos are stored
 
 
 settings = Settings()

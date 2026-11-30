@@ -34,6 +34,10 @@ def price_info(p: m.PriceRecord | None):
                      + (" (demo placeholder, not a retailer price)" if p.is_demo else "")}
 
 
+def image_list(c: m.Component) -> list[dict]:
+    return [{"id": i.id, "url": i.url} for i in c.images]
+
+
 def component_dict(c: m.Component, with_price=True) -> dict:
     d = {"id": c.id, "category": c.category, "brand": c.brand, "model": c.model, "name": f"{c.brand} {c.model}",
          "specs": c.specs, "verified": c.verified, "active": c.active, "spec_url": c.spec_url, "image_url": c.image_url}
