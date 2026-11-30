@@ -7,10 +7,10 @@ export const CATEGORY_LABEL: Record<string, string> = {
 };
 export const ORDER = ["cpu", "gpu", "motherboard", "ram", "storage", "psu", "case", "cooler"];
 export const COMPAT_LABEL: Record<string, { text: string; cls: string; hint: string }> = {
-  compatible: { text: "Verified compatible", cls: "bg-green-50 text-ok border-green-200", hint: "Every compatibility rule was evaluated against recorded specifications and passed." },
-  warning: { text: "Compatible with warnings", cls: "bg-amber-50 text-warn border-amber-200", hint: "No critical conflict, but some checks raised warnings or could not be fully evaluated." },
+  compatible: { text: "Verified compatible", cls: "bg-ok-soft text-ok border-ok/30", hint: "Every compatibility rule was evaluated against recorded specifications and passed." },
+  warning: { text: "Compatible with warnings", cls: "bg-warn-soft text-warn border-warn/30", hint: "No critical conflict, but some checks raised warnings or could not be fully evaluated." },
   unknown: { text: "Not fully verified", cls: "bg-surface text-muted border-line", hint: "No conflict found, but some critical specifications are missing, so compatibility is not confirmed." },
-  incompatible: { text: "Incompatible", cls: "bg-red-50 text-bad border-red-200", hint: "A known critical conflict exists." },
+  incompatible: { text: "Incompatible", cls: "bg-bad-soft text-bad border-bad/30", hint: "A known critical conflict exists." },
 };
 export const WORKLOADS = [
   { id: "gaming", name: "Gaming", desc: "High frame rates and strong graphics" },

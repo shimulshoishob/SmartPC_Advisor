@@ -27,7 +27,7 @@ export default function Results() {
 
   return (
     <div className="py-12">
-      <h1 className="h2">Your recommended builds</h1>
+      <h1 className="h2">Your <span className="gradient-text">recommended builds</span></h1>
       <p className="mt-2 text-muted">{bdt(req.budget)} budget · {req.primary}{req.secondary ? ` + ${req.secondary}` : ""} · scoring formula {res.formula_version}</p>
       {res.note && <div className="mt-4"><Notice>{res.note}</Notice></div>}
 
@@ -46,9 +46,9 @@ export default function Results() {
       )}
 
       <div className="mt-8 grid gap-5 lg:grid-cols-3">
-        {res.builds.map((b: any) => (
-          <article key={b.id} className="card card-hover flex flex-col">
-            <div className="text-sm font-medium text-accent">{b.label}</div>
+        {res.builds.map((b: any, i: number) => (
+          <article key={b.id} className={`card card-hover flex flex-col border-t-4 ${i === 0 ? "!border-t-accent ring-2 ring-accent/25" : "!border-t-accent2/50"}`}>
+            <div className="eyebrow self-start !text-xs">{b.label}</div>
             <h2 className="mt-1 text-lg font-semibold">{b.components.cpu.name}{b.components.gpu ? ` + ${b.components.gpu.name.replace(/ \(reference spec\)/, "")}` : ""}</h2>
             <div className="mt-4 text-3xl font-semibold tabular-nums">{bdt(b.total_price)}</div>
             <div className="meta">{bdt(b.remaining_budget)} remaining</div>

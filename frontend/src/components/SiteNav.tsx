@@ -12,7 +12,7 @@ export function SiteNav({ label, className }: { label: string; className: string
       {NAV.map(([href, text]) => {
         const here = href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
         return <Link key={href} href={href} aria-current={here ? "page" : undefined}
-          className={`whitespace-nowrap rounded-full px-3 py-1.5 transition ${here ? "bg-surface font-medium text-ink" : "text-muted hover:text-ink"}`}>{text}</Link>;
+          className={`whitespace-nowrap rounded-full px-3 py-1.5 transition ${here ? "bg-accent/10 font-medium text-accent" : "text-muted hover:bg-surface hover:text-ink"}`}>{text}</Link>;
       })}
     </nav>
   );

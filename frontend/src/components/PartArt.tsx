@@ -1,12 +1,13 @@
 const BRAND_COLOR: Record<string, string> = { AMD: "#c8102e", Intel: "#0071c5", NVIDIA: "#5a9400" };
-const BODY = "#2c2c2e", EDGE = "#48484a", METAL = "#c7c7cc", LIGHT = "#e5e5ea", GOLD = "#d4a843";
+// neutral shades follow the theme (see globals.css)
+const BODY = "var(--art-body)", EDGE = "var(--art-edge)", METAL = "var(--art-metal)", LIGHT = "var(--art-light)", GOLD = "#d4a843";
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 function Fan({ x, y, r, accent }: { x: number; y: number; r: number; accent: string }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <circle r={r} fill="#1c1c1e" stroke={EDGE} strokeWidth="2" />
+      <circle r={r} fill="var(--art-deep)" stroke={EDGE} strokeWidth="2" />
       {range(7).map((i) => <path key={i} d={`M0 0 Q ${r * 0.55} ${-r * 0.5} ${r * 0.82} ${-r * 0.12} Q ${r * 0.5} ${r * 0.08} 0 0Z`} fill={EDGE} transform={`rotate(${(i * 360) / 7})`} />)}
       <circle r={r * 0.26} fill={accent} />
     </g>
@@ -47,20 +48,20 @@ function Art({ category, accent }: { category: string; accent: string }) {
         <path d={`M28 ${y}l8-8h128l8 8z`} fill={EDGE} />
         <rect x="42" y={y + 10} width="116" height="6" rx="3" fill={accent} />
         <rect x="32" y={y + 26} width="136" height="7" fill={GOLD} />
-        <rect x="94" y={y + 26} width="4" height="7" fill="#f5f5f7" />
+        <rect x="94" y={y + 26} width="4" height="7" fill="var(--art-light)" />
       </g>)}
     </>;
     case "storage": return <>
       <rect x="24" y="52" width="146" height="38" rx="3" fill="#14532d" />
-      <rect x="170" y="56" width="8" height="30" fill={GOLD} /><rect x="170" y="68" width="8" height="4" fill="#f5f5f7" />
-      <circle cx="28" cy="71" r="5" fill="#f5f5f7" />
+      <rect x="170" y="56" width="8" height="30" fill={GOLD} /><rect x="170" y="68" width="8" height="4" fill="var(--art-light)" />
+      <circle cx="28" cy="71" r="5" fill="var(--art-light)" />
       <rect x="40" y="58" width="42" height="26" rx="2" fill={BODY} /><rect x="88" y="58" width="42" height="26" rx="2" fill={BODY} />
       <rect x="138" y="62" width="22" height="18" rx="2" fill={BODY} />
       <rect x="46" y="68" width="30" height="5" rx="2.5" fill={accent} />
     </>;
     case "psu": return <>
       <rect x="38" y="28" width="124" height="86" rx="7" fill={BODY} />
-      <circle cx="88" cy="71" r="35" fill="#1c1c1e" />
+      <circle cx="88" cy="71" r="35" fill="var(--art-deep)" />
       {range(4).map((i) => <circle key={i} cx="88" cy="71" r={9 + i * 8} fill="none" stroke={EDGE} strokeWidth="2.5" />)}
       <path d="M53 71h70M88 36v70" stroke={EDGE} strokeWidth="2.5" />
       <circle cx="88" cy="71" r="6" fill={accent} />
@@ -69,7 +70,7 @@ function Art({ category, accent }: { category: string; accent: string }) {
     </>;
     case "case": return <>
       <rect x="58" y="10" width="84" height="116" rx="7" fill={BODY} />
-      <rect x="65" y="18" width="52" height="100" rx="3" fill="#1c1c1e" />
+      <rect x="65" y="18" width="52" height="100" rx="3" fill="var(--art-deep)" />
       <Fan x={91} y={39} r={16} accent={accent} />
       <rect x="71" y="62" width="40" height="30" rx="2" fill="#1e3a34" />
       <rect x="71" y="97" width="40" height="15" rx="2" fill={EDGE} />
@@ -88,7 +89,7 @@ function Art({ category, accent }: { category: string; accent: string }) {
 export function PartArt({ category, brand = "", label, className = "h-full w-full p-2" }: { category: string; brand?: string; label?: string; className?: string }) {
   return (
     <svg viewBox="0 0 200 140" className={className} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
-      <Art category={category} accent={BRAND_COLOR[brand] ?? "#0071e3"} />
+      <Art category={category} accent={BRAND_COLOR[brand] ?? "rgb(var(--c-accent))"} />
     </svg>
   );
 }

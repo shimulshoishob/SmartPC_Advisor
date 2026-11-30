@@ -35,9 +35,7 @@ def _public(c: dict) -> dict:
 @router.get("/meta")
 def meta(db: Session = Depends(get_db)):
     return {"currency": "BDT", "demo_mode": settings.demo_mode, "allow_unverified": settings.allow_unverified,
-            "formula_version": FORMULA_VERSION, "price_stale_days": settings.price_stale_days,
-            "banner": ("DEMO CATALOG: specifications are unreviewed drafts and prices are placeholders, not retailer prices."
-                       if settings.demo_mode else None)}
+            "formula_version": FORMULA_VERSION, "price_stale_days": settings.price_stale_days}
 
 
 @router.get("/categories")

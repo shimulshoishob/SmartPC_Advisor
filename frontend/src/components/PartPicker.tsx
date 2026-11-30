@@ -25,7 +25,7 @@ export function PartPicker({ category, parts, selectedIds, current, onPick, onCl
 
   return (
     <dialog ref={ref} aria-label={`Choose ${CATEGORY_LABEL[category]}`} onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}
-      className="m-auto w-[min(94vw,720px)] rounded-xl2 bg-white p-0 text-ink backdrop:bg-black/50">
+      className="m-auto w-[min(94vw,720px)] rounded-xl2 border border-line bg-card p-0 text-ink shadow-lift backdrop:bg-black/50">
       <div className="flex max-h-[85vh] flex-col p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">Choose {CATEGORY_LABEL[category]}</h2>
@@ -33,7 +33,7 @@ export function PartPicker({ category, parts, selectedIds, current, onPick, onCl
         </div>
         <input type="search" className="input mt-3" placeholder="Search by name" aria-label="Search parts" value={text} onChange={(e) => setText(e.target.value)} />
         <label className="mt-3 flex items-center gap-2 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-[#0071e3]" checked={compatibleOnly} onChange={(e) => setCompatibleOnly(e.target.checked)} />
+          <input type="checkbox" className="h-4 w-4 accent-accent" checked={compatibleOnly} onChange={(e) => setCompatibleOnly(e.target.checked)} />
           Compatible only
           {hidden > 0 && <span className="meta">({hidden} hidden that do not fit your other parts)</span>}
         </label>

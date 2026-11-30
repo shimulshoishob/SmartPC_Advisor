@@ -42,10 +42,10 @@ function Catalog() {
 
   return (
     <div className="py-10 sm:py-12">
-      <h1 className="h2">Components</h1>
+      <h1 className="h2">Browse <span className="gradient-text">Components</span></h1>
       <p className="mt-2 text-muted">Every part shows where its price and specifications came from.</p>
 
-      <div className="z-30 -mx-4 mt-6 bg-page/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:sticky md:top-[57px]">
+      <div className="z-30 -mx-4 mt-6 bg-page/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:sticky md:top-[98px] lg:top-[57px]">
         <div role="tablist" aria-label="Category" className="no-scrollbar flex gap-2 overflow-x-auto">
           {ORDER.map((c) => <button key={c} role="tab" aria-selected={cat === c} onClick={() => { setText(""); set({ category: c, brand: "", q: "" }); }}
             className={`chip ${cat === c ? "chip-on" : ""}`}>{CATEGORY_LABEL[c]}</button>)}
@@ -72,11 +72,11 @@ function Catalog() {
                   <div className="meta font-medium uppercase tracking-wide">{c.brand}</div>
                   <h2 className="mt-1 font-semibold leading-snug group-hover/link:text-accent">{c.model}</h2>
                   <div className="mt-auto pt-3">
-                    <div className="text-2xl font-semibold tabular-nums">{c.price != null ? bdt(c.price) : <span className="text-base text-muted">No price recorded</span>}</div>
+                    <div className="text-2xl font-semibold tabular-nums text-accent">{c.price != null ? bdt(c.price) : <span className="text-base text-muted">No price recorded</span>}</div>
                     {c.price != null && <div className="meta">Recorded {fmtDate(c.price_recorded_at)}</div>}
                     <div className="mt-2 flex min-h-6 flex-wrap gap-1.5">
-                      {c.is_demo && <span className="tag bg-amber-50 text-warn">demo placeholder</span>}
-                      {c.price_stale && <span className="tag bg-amber-50 text-warn">⚠ price may be outdated</span>}
+                      {c.is_demo && <span className="tag bg-warn-soft text-warn">demo placeholder</span>}
+                      {c.price_stale && <span className="tag bg-warn-soft text-warn">⚠ price may be outdated</span>}
                       {!c.verified && <span className="tag bg-surface text-muted">Specifications not yet reviewed</span>}
                     </div>
                     <span className="mt-3 inline-block text-sm font-medium text-accent">View details →</span>

@@ -90,13 +90,13 @@ export function ComponentImage({ category, brand, name, images, url, className =
         {photo
           ? <button type="button" className="block h-full w-full cursor-zoom-in" aria-label={`Preview photos of ${name}`} onClick={() => setPreview(true)}>
               <img key={photo} src={photo} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="fade-in h-full w-full object-contain p-1.5" />
-              <span aria-hidden className="meta absolute right-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 opacity-0 shadow-sm group-focus-within:opacity-100 group-hover:opacity-100">Preview</span>
+              <span aria-hidden className="meta absolute right-2 top-2 rounded-full bg-card/90 px-2.5 py-0.5 opacity-0 shadow-sm group-focus-within:opacity-100 group-hover:opacity-100">Preview</span>
             </button>
           : <>
             <PartArt category={category} brand={brand} label={`${type} illustration, not a product photo`} />
             <span className="meta absolute bottom-1.5 right-2.5" aria-hidden>Illustration</span>
           </>}
-        {count > 1 && <span className="meta pointer-events-none absolute bottom-1.5 right-2.5 rounded-full bg-white/90 px-2 tabular-nums">{index + 1} / {count}</span>}
+        {count > 1 && <span className="meta pointer-events-none absolute bottom-1.5 right-2.5 rounded-full bg-card/90 px-2 tabular-nums shadow-soft">{index + 1} / {count}</span>}
       </div>
       {gallery && count > 1 && uploaded && (
         <>

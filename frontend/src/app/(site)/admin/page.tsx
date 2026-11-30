@@ -25,7 +25,7 @@ export default function Admin() {
   const act = async (fn: () => Promise<any>, msg: string) => { setErr(""); setOk(""); try { await fn(); setOk(msg); await load(token); } catch (e: any) { setErr(e.message); } };
 
   if (!token) return (
-    <form className="mx-auto max-w-sm py-24" onSubmit={async (e) => { e.preventDefault(); setErr(""); try { const r = await post("/api/auth/login", { email, password: pw }); sessionStorage.setItem("spa:admin", r.access_token); setToken(r.access_token); setPw(""); } catch (x: any) { setErr(x.message); } }}>
+    <form className="card mx-auto my-16 max-w-sm border-t-4 !border-t-accent !p-8" onSubmit={async (e) => { e.preventDefault(); setErr(""); try { const r = await post("/api/auth/login", { email, password: pw }); sessionStorage.setItem("spa:admin", r.access_token); setToken(r.access_token); setPw(""); } catch (x: any) { setErr(x.message); } }}>
       <h1 className="h2">Administrator</h1>
       <label className="mt-6 block text-sm font-medium" htmlFor="e">Email</label><input id="e" type="email" autoComplete="username" className="input mt-1" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <label className="mt-4 block text-sm font-medium" htmlFor="p">Password</label><input id="p" type="password" autoComplete="current-password" className="input mt-1" value={pw} onChange={(e) => setPw(e.target.value)} required />

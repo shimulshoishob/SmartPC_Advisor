@@ -5,7 +5,9 @@ import { post } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { bdt, WORKLOADS } from "@/lib/format";
 import { Notice } from "@/components/ui";
+import { Icon, type IconName } from "@/components/Icon";
 
+const ICONS: Record<string, IconName> = { gaming: "game", programming: "code", editing: "film", office: "book", general: "home" };
 const SUGGEST = [50000, 80000, 120000, 200000];
 const MIN_INPUT = 15000, MAX_INPUT = 5000000;
 
@@ -16,7 +18,7 @@ function Seg<T extends string | boolean | null>({ value, onChange, options, labe
       <div className="flex flex-wrap gap-2">
         {options.map(([v, t]) => (
           <button type="button" key={String(v)} aria-pressed={value === v} onClick={() => onChange(v)}
-            className={`rounded-full border px-4 py-2 text-sm ${value === v ? "border-accent bg-accent text-white" : "border-line hover:bg-surface"}`}>{t}</button>
+            className={`rounded-full border px-4 py-2 text-sm ${value === v ? "border-accent bg-accent text-on-accent shadow-soft" : "border-line bg-card hover:border-accent/50 hover:bg-surface"}`}>{t}</button>
         ))}
       </div>
     </fieldset>
@@ -52,11 +54,12 @@ export default function BuildPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl py-12">
-      <ol className="mb-10 flex items-center gap-3 text-sm" aria-label="Progress">
+    <div className="py-10 sm:py-12"><div className="card mx-auto max-w-2xl sm:!p-10">
+      <div className="mb-6 h-1.5 overflow-hidden rounded-full bg-surface" aria-hidden><div className="h-full rounded-full bg-gradient-to-r from-accent to-accent2 transition-all duration-500" style={{ width: `${(step / 3) * 100}%` }} /></div>
+      <ol className="mb-10 flex flex-wrap items-center gap-3 text-sm" aria-label="Progress">
         {["Budget", "Purpose", "Preferences"].map((t, i) => (
           <li key={t} aria-current={step === i + 1 ? "step" : undefined} className={`flex items-center gap-2 ${step === i + 1 ? "font-semibold text-ink" : "text-muted"}`}>
-            <span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${step >= i + 1 ? "bg-accent text-white" : "bg-surface"}`}>{i + 1}</span>{t}
+            <span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${step >= i + 1 ? "bg-gradient-to-br from-accent to-accent2 text-on-accent" : "bg-surface"}`}>{i + 1}</span>{t}
           </li>
         ))}
       </ol>
@@ -68,7 +71,7 @@ export default function BuildPage() {
           <label htmlFor="budget" className="mt-8 block text-sm font-medium">Budget (BDT)</label>
           <div className="relative mt-2"><span className="absolute left-4 top-2.5 text-muted">৳</span>
             <input id="budget" inputMode="numeric" className="input pl-8 text-xl" value={budgetText} onChange={(e) => setBudgetText(e.target.value)} aria-invalid={!!budgetErr} aria-describedby="budget-help" /></div>
-          <input type="range" aria-label="Budget slider" className="mt-5 w-full accent-[#0071e3]" min={20000} max={400000} step={5000}
+          <input type="range" aria-label="Budget slider" className="mt-5 w-full accent-accent" min={20000} max={400000} step={5000}
             value={Math.min(Math.max(budget || 20000, 20000), 400000)} onChange={(e) => setBudgetText(e.target.value)} />
           <div className="mt-3 flex flex-wrap gap-2">
             {SUGGEST.map((s) => <button key={s} type="button" onClick={() => setBudgetText(String(s))} className="rounded-full border border-line px-4 py-1.5 text-sm hover:bg-surface">{bdt(s)}</button>)}
@@ -88,8 +91,9 @@ export default function BuildPage() {
           <div className="mt-8 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Main purpose">
             {WORKLOADS.map((w) => (
               <button key={w.id} role="radio" aria-checked={primary === w.id} onClick={() => { setPrimary(w.id); if (secondary === w.id) setSecondary(""); }}
-                className={`rounded-xl2 border p-5 text-left transition ${primary === w.id ? "border-accent ring-2 ring-accent/30" : "border-line hover:bg-surface"}`}>
-                <div className="font-semibold">{w.name}</div><div className="mt-1 text-sm text-muted">{w.desc}</div>
+                className={`flex gap-4 rounded-xl2 border p-5 text-left transition ${primary === w.id ? "border-accent bg-accent/5 ring-2 ring-accent/30" : "border-line hover:-translate-y-0.5 hover:border-accent/50 hover:bg-surface"}`}>
+                <span className="icon-badge"><Icon name={ICONS[w.id]} /></span>
+                <span><span className="block font-semibold">{w.name}</span><span className="mt-1 block text-sm text-muted">{w.desc}</span></span>
               </button>
             ))}
           </div>
@@ -125,6 +129,6 @@ export default function BuildPage() {
           </div>
         </section>
       )}
-    </div>
+    </div></div>
   );
 }

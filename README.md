@@ -12,7 +12,7 @@ The system uses a **rule-based recommendation and scoring approach instead of AI
 | | |
 |---|---|
 | Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 101 automated tests passing** |
-| Frontend | Next.js 15 + React 19 + TypeScript + Tailwind — **builds, 10 unit tests passing; core flow verified manually in a browser** |
+| Frontend | Next.js 15 + React 19 + TypeScript + Tailwind — **builds, 13 unit tests passing; core flow verified manually in a browser** |
 | Database | SQLite for local dev, PostgreSQL via `DATABASE_URL` (**PostgreSQL not exercised in this environment**) |
 | Catalog | **Demo only.** 100 parts with *unreviewed* specs and *placeholder* prices. See "Data honesty" below |
 
@@ -157,6 +157,10 @@ Notes: `POST /api/builds` is intentionally **not** implemented (405) — builds 
 ## Security
 
 bcrypt password hashing · JWT bearer auth with DB role re-check · all admin routes behind `current_admin` · Pydantic validation on every input · decimal-safe money (`Numeric(12,2)`/`Decimal`) · per-IP in-memory rate limit · CORS allow-list · audit log for admin writes · new/edited components start `verified=false` · no credentials in the repo. **Known limits:** admin token is kept in `sessionStorage` (XSS-exposed; use httpOnly cookies for production); the rate limiter is per-process (use a gateway/Redis when scaling); no account system for end users (saved builds/compare lists live in the browser's localStorage).
+
+## Themes
+
+Light, dark and pink, chosen with the buttons in the header and remembered in the browser. A first-time visitor gets light or dark to match their device. All colours are CSS variables in `frontend/src/app/globals.css`; use those Tailwind names (`bg-card`, `text-ink`, `bg-accent`, …) instead of fixed colours so new screens work in every theme.
 
 ## PC Builder
 

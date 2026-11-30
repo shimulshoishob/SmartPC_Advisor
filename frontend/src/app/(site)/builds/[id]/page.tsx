@@ -48,7 +48,7 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
       <p className="meta mt-1">Snapshot created {fmtDate(b.created_at)} · formula {b.formula_version} · this page never changes after creation</p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-4">
-        <div className="card"><div className="meta">Total</div><div className="text-2xl font-semibold tabular-nums">{bdt(b.total_price)}</div></div>
+        <div className="card"><div className="meta">Total</div><div className="gradient-text text-2xl font-semibold tabular-nums">{bdt(b.total_price)}</div></div>
         <div className="card"><div className="meta">Remaining of {bdt(b.requirement.budget)}</div><div className="text-2xl font-semibold tabular-nums">{bdt(b.remaining_budget)}</div></div>
         <div className="card"><div className="meta">Estimated power</div><div className="text-2xl font-semibold">{b.power.estimated_peak_w} W</div></div>
         <div className="card"><div className="meta">Compatibility</div><div className="mt-2"><CompatBadge status={b.compatibility.status} /></div></div>

@@ -33,7 +33,7 @@ export default function Detail({ params }: { params: Promise<{ id: string }> }) 
         <section className="card min-w-0">
           <ComponentImage key={c.id} category={c.category} brand={c.brand} name={c.name} images={c.images} url={c.image_url} className="h-64" creditLinks gallery />
           <h2 className="text-xl font-semibold">Price</h2>
-          {p ? <><div className="mt-3 text-3xl font-semibold tabular-nums">{bdt(p.amount)}</div>
+          {p ? <><div className="mt-3 text-3xl font-semibold tabular-nums text-accent">{bdt(p.amount)}</div>
             <PriceLine recorded={fmtDate(p.recorded_at)} source={p.source} url={p.product_url} stale={p.stale} demo={p.is_demo} />
             {p.availability && <div className="meta">Availability (verified): {p.availability.replace("_", " ")}</div>}</>
             : <p className="mt-3 text-muted">No price has been recorded for this component yet.</p>}

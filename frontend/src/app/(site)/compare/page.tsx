@@ -27,7 +27,7 @@ function Compare() {
     <div className="py-12">
       <h1 className="h2">Compare builds</h1>
       <p className="meta mt-1">✓ marks the best value in a row. Differences below a trivial margin are not highlighted.</p>
-      <div className="mt-6 overflow-x-auto">
+      <div className="card mt-6 overflow-x-auto">
         <table className="w-full min-w-[640px]">
           <thead><tr><th className="w-40" />{B.map((b: any) => <th key={b.id} scope="col" className="pb-3 pr-4 text-left"><div className="text-xs font-medium text-accent">{b.label || "Custom"}</div><Link href={`/builds/${b.id}`} className="underline">View build</Link></th>)}</tr></thead>
           <tbody>

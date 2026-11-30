@@ -21,7 +21,7 @@ export function PreviewDialog({ name, slides, thumbs = slides, start, onClose, c
     <dialog ref={ref} aria-label={`Photos of ${name}`} onClose={onClose}
       onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}
       onKeyDown={(e) => { if (many && e.key === "ArrowRight") step(1); if (many && e.key === "ArrowLeft") step(-1); }}
-      className="m-auto w-[min(94vw,960px)] rounded-xl2 bg-white p-0 text-ink backdrop:bg-black/80">
+      className="m-auto w-[min(94vw,960px)] rounded-xl2 border border-line bg-card p-0 text-ink shadow-lift backdrop:bg-black/80">
       <div className="p-4">
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-semibold">{name}</h2>

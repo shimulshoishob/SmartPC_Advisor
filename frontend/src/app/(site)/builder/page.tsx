@@ -49,7 +49,7 @@ function Builder() {
   const peak: number = valid.some((c) => c.slot === "cpu" || c.slot === "gpu") ? power?.estimated_peak_w ?? 0 : 0;
   const scale = supply || power?.recommended_psu_w || 1;
   const load = Math.min(100, Math.round((peak / scale) * 100));
-  const loadColor = supply && peak > supply ? "bg-bad" : supply && power && supply < power.recommended_psu_w ? "bg-amber-500" : "bg-ok";
+  const loadColor = supply && peak > supply ? "bg-bad" : supply && power && supply < power.recommended_psu_w ? "bg-warn" : "bg-ok";
 
   if (catalog.error) return <div className="py-20"><ErrorState message={catalog.error} onRetry={catalog.reload} /></div>;
   if (!catalog.data) return <div className="grid gap-6 py-12 lg:grid-cols-12"><Skeleton className="h-[36rem] lg:col-span-8" /><Skeleton className="h-80 lg:col-span-4" /></div>;
@@ -66,28 +66,28 @@ function Builder() {
 
   return (
     <div className="py-10">
-      <h1 className="h2">PC Builder</h1>
+      <h1 className="h2">PC <span className="gradient-text">Builder</span></h1>
       <p className="mt-2 text-muted">Pick parts one by one. Every change is checked, and the address of this page saves your selection.</p>
       {stale > 0 && <div className="mt-4"><Notice kind="warn">{stale} part{stale > 1 ? "s" : ""} in this link could not be found and {stale > 1 ? "were" : "was"} left out.</Notice></div>}
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-3 lg:col-span-8">
           {conflicts.map((f) => (
-            <div key={f.code + f.message} role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-bad">
+            <div key={f.code + f.message} role="alert" className="rounded-xl border border-bad/30 bg-bad-soft px-4 py-3 text-sm text-bad">
               <p className="font-medium">{f.message}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {f.components.map((c: Slot) => <button key={c} type="button" className="btn-ghost !border-red-200 bg-white !px-3 !py-1 text-sm" onClick={() => setPicking(c)}>View compatible {plural[c]}</button>)}
+                {f.components.map((c: Slot) => <button key={c} type="button" className="btn-ghost !border-bad/30 !px-3 !py-1 text-sm" onClick={() => setPicking(c)}>View compatible {plural[c]}</button>)}
               </div>
             </div>
           ))}
-          {needsGraphics && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-warn">
+          {needsGraphics && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
             <span>This processor has no built-in graphics, so a graphics card is required.</span>
-            <button type="button" className="btn-ghost bg-white !px-3 !py-1 text-sm" onClick={() => setPicking("gpu")}>Choose a graphics card</button>
+            <button type="button" className="btn-ghost !px-3 !py-1 text-sm" onClick={() => setPicking("gpu")}>Choose a graphics card</button>
           </div>}
 
-          {needsCooler && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-warn">
+          {needsCooler && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
             <span>This processor comes without a cooler, so choose one.</span>
-            <button type="button" className="btn-ghost bg-white !px-3 !py-1 text-sm" onClick={() => setPicking("cooler")}>View compatible coolers</button>
+            <button type="button" className="btn-ghost !px-3 !py-1 text-sm" onClick={() => setPicking("cooler")}>View compatible coolers</button>
           </div>}
 
           <ol className="card divide-y divide-line !p-0">
@@ -95,7 +95,7 @@ function Builder() {
               const filled = part && part.category === slot ? part : null;
               const bad = conflicts.some((f) => f.components.includes(slot));
               return (
-                <li key={slot} className={`flex flex-wrap items-center gap-3 p-4 ${bad ? "bg-red-50/50" : ""}`}>
+                <li key={slot} className={`flex flex-wrap items-center gap-3 p-4 ${bad ? "bg-bad-soft/60" : ""}`}>
                   <PartThumb category={slot} brand={filled?.brand ?? ""} part={filled ?? undefined} />
                   <div className="min-w-0 flex-1">
                     <div className="meta">{CATEGORY_LABEL[slot]}{bad && <span className="ml-1 font-medium text-bad">· conflict</span>}</div>
@@ -112,7 +112,7 @@ function Builder() {
           </ol>
         </div>
 
-        <aside className="card space-y-5 lg:sticky lg:top-20 lg:col-span-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Build summary">
+        <aside className="card space-y-5 border-t-4 !border-t-accent lg:sticky lg:top-20 lg:col-span-4 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto" aria-label="Build summary">
           <div>
             <div className="meta">Total ({ids.length} of {SLOTS.length} parts)</div>
             <div className="text-3xl font-semibold tabular-nums">{bdt(total)}</div>
@@ -160,7 +160,7 @@ function Builder() {
                     <div className="text-muted">{s.from_name} → {s.to_name}</div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="tabular-nums">{s.price_change < 0 ? "−" : "+"}{bdt(Math.abs(s.price_change))} · score {s.score_change >= 0 ? "+" : "−"}{Math.abs(s.score_change)}</span>
-                      <button type="button" className="btn-ghost bg-white !px-3 !py-1 text-xs" onClick={() => choose(s.category, s.to_id)}>Apply</button>
+                      <button type="button" className="btn-ghost !px-3 !py-1 text-xs" onClick={() => choose(s.category, s.to_id)}>Apply</button>
                     </div>
                   </li>))}</ul>
                 <p className="meta mt-3">Scores are estimates from published specifications, not benchmarks. {!budget && "Without a budget only savings are suggested."}</p>
