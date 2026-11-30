@@ -11,3 +11,39 @@
 26_Gigabyte_B760M_DS3H_DDR4/04.jpg              # B760M C, a different board
 44_NZXT_H510/04.jpg                             # a different NZXT case
 49_Thermalright_Peerless_Assassin_120_SE/05.jpg # a different cooler (has a display)
+# Components 51-100
+051_AMD_Ryzen_5_5500/03.jpg  # photo of a PC case
+051_AMD_Ryzen_5_5500/04.jpg  # photo of a PC case
+051_AMD_Ryzen_5_5500/05.jpg  # box of a 3D V-Cache model, not the 5500
+054_AMD_Ryzen_9_7950X3D/05.jpg  # 9000-series box, not the 7950X3D
+055_AMD_Ryzen_5_9600X/05.jpg  # box of an older Ryzen generation
+060_Intel_Core_i9-14900K/01.jpg  # drawing of a different Core i9
+060_Intel_Core_i9-14900K/03.jpg  # watermarked stock photo
+062_NVIDIA_GeForce_RTX_4060_Ti_16GB/04.jpg  # news video thumbnail
+063_NVIDIA_GeForce_RTX_4070_Ti_SUPER/05.jpg  # shows two cards, one an RTX 4080 SUPER
+065_AMD_Radeon_RX_6750_XT/04.jpg  # a different Radeon card
+065_AMD_Radeon_RX_6750_XT/05.jpg  # a different Radeon card
+066_AMD_Radeon_RX_7900_GRE/02.jpg  # RX 7900 XT, not the GRE
+068_Intel_Arc_B580_12GB/02.jpg  # photo of a whole PC
+069_ASUS_TUF_GAMING_B550-PLUS_WIFI_II/02.jpg  # B550M board, a smaller model
+069_ASUS_TUF_GAMING_B550-PLUS_WIFI_II/04.jpg  # B550M board, a smaller model
+069_ASUS_TUF_GAMING_B550-PLUS_WIFI_II/05.jpg  # B550M board, a smaller model
+070_ASRock_B650M_Pro_RS_WiFi/01.jpg  # wireless advert
+070_ASRock_B650M_Pro_RS_WiFi/02.jpg  # B650 PRO RS (full size), not the B650M
+070_ASRock_B650M_Pro_RS_WiFi/03.jpg  # B650 PRO RS (full size), not the B650M
+070_ASRock_B650M_Pro_RS_WiFi/05.jpg  # advert artwork
+072_Gigabyte_B650_AORUS_ELITE_AX/02.jpg  # B650M AORUS ELITE AX ICE, a different board
+072_Gigabyte_B650_AORUS_ELITE_AX/03.jpg  # B650M AORUS ELITE AX ICE, a different board
+072_Gigabyte_B650_AORUS_ELITE_AX/04.jpg  # B650M AORUS ELITE AX ICE, a different board
+072_Gigabyte_B650_AORUS_ELITE_AX/05.jpg  # B650 GAMING X AX, a different board
+075_ASUS_ROG_STRIX_B650E-I_GAMING_WIFI/03.jpg  # B650E-F, a different board
+075_ASUS_ROG_STRIX_B650E-I_GAMING_WIFI/04.jpg  # B650E-F, a different board
+075_ASUS_ROG_STRIX_B650E-I_GAMING_WIFI/05.jpg  # shop advert
+077_Corsair_Vengeance_RGB_Pro_32GB_2x16GB_DDR4-3600/02.jpg  # photo of a motherboard
+077_Corsair_Vengeance_RGB_Pro_32GB_2x16GB_DDR4-3600/03.jpg  # close-up of a PC's cooling, not the kit
+081_Corsair_Vengeance_64GB_2x32GB_DDR5-6000_CL30/02.jpg  # advert for a different RGB kit
+087_WD_Black_SN850X_2TB_NVMe/05.jpg  # SN8100, a different drive
+091_Corsair_RM1000e/05.jpg  # advert close-up, power supply not shown
+097_Thermalright_Phantom_Spirit_120_SE/01.jpg  # appears to be a different cooler
+099_Arctic_Liquid_Freezer_III_360/01.jpg  # Liquid Freezer III Pro, a newer model
+099_Arctic_Liquid_Freezer_III_360/04.jpg  # Liquid Freezer III Pro, a newer model

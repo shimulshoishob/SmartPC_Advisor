@@ -17,6 +17,8 @@ ALLOC = {  # fraction of budget a category typically gets; used only to prune ca
     "general":     dict(cpu=.22, gpu=.15, motherboard=.13, ram=.12, storage=.12, psu=.08, case=.08, cooler=.04),
 }
 TOPK = {"cpu": 6, "gpu": 5, "motherboard": 5, "ram": 4, "storage": 3, "case": 3}
+# parts only combine within a platform; the search for the cheapest build considers the cheapest of each group
+PLATFORM = {"cpu": ("socket", "igpu"), "motherboard": ("socket", "ram_type"), "ram": ("ddr",)}
 STATUS_RANK = {"compatible": 0, "warning": 1, "unknown": 2}
 MIN_BUDGET_NOTE = "Minimum supported budget is the price of the cheapest valid build in the catalog."
 
@@ -89,7 +91,7 @@ def _evaluate(build, req, budget, n, weights, rules, thresholds=None):
             "W": W, "parts": parts, "U": U, "unotes": unotes, "B": B}
 
 
-def candidates(catalog, req, budget):
+def candidates(catalog, req, budget, platforms=False):
     alloc = ALLOC[req["primary"]]
     by = {c: [] for c in compat_categories()}
     for c in catalog:
@@ -102,6 +104,10 @@ def candidates(catalog, req, budget):
             out[cat] = []
             continue
         cap = max(float(budget) * alloc[cat] * 1.9, float(min(i["price"] for i in items)))
+        by_platform = {}
+        if platforms and cat in PLATFORM:
+            for i in sorted(items, key=lambda i: (i["price"], i["id"])):
+                by_platform.setdefault(tuple(i["specs"].get(k) for k in PLATFORM[cat]), i)
         items = [i for i in items if float(i["price"]) <= cap]
         if cat in ("cpu", "gpu", "ram", "storage"):
             items.sort(key=lambda i: (-_rank_key(cat, i, n, req), i["price"], i["id"]))
@@ -111,6 +117,7 @@ def candidates(catalog, req, budget):
             cheapest = sorted(items, key=lambda i: (i["price"], i["id"]))[:2]  # always keep low-cost options (budget diagnosis)
             keep = items[:TOPK[cat]]
             keep += [c for c in cheapest if c not in keep]
+            keep += [c for c in by_platform.values() if c not in keep]
             items = keep
         out[cat] = items
     return out
@@ -130,12 +137,12 @@ def _rank_key(cat, c, n, req):
     return (s.get("capacity_gb") or 0)
 
 
-def generate(catalog, req, weights, rules=None, allow_unverified=False):
+def generate(catalog, req, weights, rules=None, allow_unverified=False, platforms=False):
     """Return (all valid evaluated builds, diagnostics)."""
     budget = Decimal(str(req["budget"]))
     cat = [c for c in catalog if allow_unverified or c.get("verified")]
     n = scoring.norms(cat)
-    cand = candidates(cat, req, budget)
+    cand = candidates(cat, req, budget, platforms)
     psus, coolers = [c for c in cat if c["category"] == "psu" and c.get("price") is not None], \
                     [c for c in cat if c["category"] == "cooler" and c.get("price") is not None]
     prefs = req.get("preferences") or {}
@@ -230,12 +237,14 @@ def select(results, weights):
 def cheapest_valid(catalog, req, weights, rules=None, allow_unverified=False):
     """For budget diagnosis: cheapest valid build ignoring the user's budget."""
     big = dict(req, budget=10_000_000)
-    res, _ = generate(catalog, big, weights, rules, allow_unverified)
+    res, _ = generate(catalog, big, weights, rules, allow_unverified, platforms=True)
     return min(res, key=lambda e: (e["total"], _sig(e))) if res else None
 
 
 def recommend(catalog, req, weights, rules=None, allow_unverified=False):
     results, diag = generate(catalog, req, weights, rules, allow_unverified)
+    if not results:  # tight budget: look again, including the cheapest part of every platform
+        results, diag = generate(catalog, req, weights, rules, allow_unverified, platforms=True)
     picks = select(results, weights)
     out = {"builds": [], "diagnosis": None, "diagnostics": diag}
     for e in picks:

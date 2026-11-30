@@ -1,4 +1,4 @@
-"""python -m app.cli init-db | seed-demo | create-admin <email> [password] | import-images [folder] | make-thumbnails"""
+"""python -m app.cli init-db | seed-demo | create-admin <email> [password] | import-images [folder] [first-last] | make-thumbnails"""
 import getpass
 import sys
 from pathlib import Path
@@ -37,7 +37,11 @@ def main():
             root = Path(sys.argv[2] if len(sys.argv) > 2 else "../component_images")
             if not (root / "manifest.json").is_file():
                 sys.exit(f"No manifest.json in {root.resolve()}")
-            r = import_folder(db, root)
+            ids = None
+            if len(sys.argv) > 3:
+                first, _, last = sys.argv[3].partition("-")
+                ids = range(int(first), int(last or first) + 1)
+            r = import_folder(db, root, ids)
             print(f"Images added: {r['added']}, already present: {r['already_present']}, skipped (skip.txt): {r['skipped']}")
             for problem in r["problems"]:
                 print("  problem:", problem)

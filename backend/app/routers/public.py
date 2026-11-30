@@ -50,8 +50,8 @@ def categories(db: Session = Depends(get_db)):
 def list_components(category: str | None = None, q: str | None = None, brand: str | None = None,
                     min_price: float | None = None, max_price: float | None = None,
                     sort: str = Query("name", pattern="^(name|price_asc|price_desc)$"),
-                    page: int = Query(1, ge=1), page_size: int = Query(24, ge=1, le=100),
-                    limit: int | None = Query(None, ge=1, le=100), offset: int | None = Query(None, ge=0),
+                    page: int = Query(1, ge=1), page_size: int = Query(24, ge=1, le=500),
+                    limit: int | None = Query(None, ge=1, le=500), offset: int | None = Query(None, ge=0),
                     db: Session = Depends(get_db)):
     if category and category not in CATEGORIES:
         raise HTTPException(422, "unknown category")

@@ -92,3 +92,19 @@ def test_folder_import_skips_listed_files_and_is_repeatable(client, tmp_path):
         again = import_folder(db, tmp_path)
     assert (again["added"], again["already_present"]) == (0, 2)
     assert len(listed(client, 5)) == 2
+
+
+def test_folder_import_can_be_limited_to_new_ids_and_accepts_names_without_suffix(client, tmp_path):
+    full = client.get("/api/components/12").json()["name"]
+    assert full.endswith(" (reference spec)")
+    for folder in ("old", "new"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "01.png").write_bytes(PNG + folder.encode())
+    entries = [{"id": 13, "name": client.get("/api/components/13").json()["name"], "files": ["old/01.png"]},
+               {"id": 12, "name": full.removesuffix(" (reference spec)"), "files": ["new/01.png"]}]
+    (tmp_path / "manifest.json").write_text(json.dumps(entries))
+    before = len(listed(client, 13))
+    with SessionLocal() as db:
+        report = import_folder(db, tmp_path, range(12, 13))
+    assert (report["added"], report["problems"]) == (1, [])
+    assert len(listed(client, 12)) == 1 and len(listed(client, 13)) == before

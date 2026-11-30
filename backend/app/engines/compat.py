@@ -152,7 +152,15 @@ def chk_cooler(b):
                 out.append(Finding("cooler_thermal", "ok", "warning", "Cooler rating covers CPU TDP.", ["cooler", "cpu"]))
         else:
             out.append(Finding("cooler_thermal", "unknown", "warning", "Cannot verify cooler thermal suitability.", ["cooler", "cpu"]))
-    if b.get("case"):
+    if b.get("case") and k.get("type") == "liquid":
+        # a liquid cooler is limited by its radiator, not by the height under the side panel
+        u = _need("cooler_radiator", ["cooler", "case"], radiator=k.get("radiator_mm"), case_max_radiator=cs.get("max_radiator_mm"))
+        if u: out.append(u)
+        elif k["radiator_mm"] > cs["max_radiator_mm"]:
+            out.append(Finding("cooler_radiator", "incompatible", "critical", f"Radiator is {k['radiator_mm']} mm; the case takes up to {cs['max_radiator_mm']} mm.", ["cooler", "case"]))
+        else:
+            out.append(Finding("cooler_radiator", "ok", "critical", f"The case takes the {k['radiator_mm']} mm radiator.", ["cooler", "case"]))
+    elif b.get("case"):
         u = _need("cooler_height", ["cooler", "case"], cooler_height=k.get("height_mm"), case_max=cs.get("max_cooler_mm"))
         if u: out.append(u)
         elif k["height_mm"] > cs["max_cooler_mm"]:
@@ -310,6 +318,7 @@ DEFAULT_RULES = [  # seeded into CompatibilityRule; admin can toggle/re-severity
     ("gpu_case_clearance", "GPU ↔ case length", "The GPU must be no longer than the case's GPU clearance.", "critical"),
     ("cooler_socket", "Cooler ↔ CPU socket", "The cooler must list support for the CPU socket.", "critical"),
     ("cooler_height", "Cooler ↔ case height", "The cooler must fit under the case side panel.", "critical"),
+    ("cooler_radiator", "Radiator ↔ case", "A liquid cooler's radiator must fit one of the case's mounts.", "critical"),
     ("cooler_thermal", "Cooler thermal rating", "Cooler rating should cover the CPU TDP.", "warning"),
     ("board_case_form", "Motherboard ↔ case form factor", "The case must support the motherboard form factor.", "critical"),
     ("storage_interface", "Storage ↔ motherboard interface", "NVMe needs an M.2 slot; SATA needs a SATA port.", "critical"),

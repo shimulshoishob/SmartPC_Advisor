@@ -86,6 +86,7 @@ class CaseSpecs(_S):
     psu_form: str | None = None
     rgb: bool | None = None
     dimensions_mm: str | None = None
+    max_radiator_mm: int | None = None     # largest radiator any mounting position takes
 
 
 class CoolerSpecs(_S):

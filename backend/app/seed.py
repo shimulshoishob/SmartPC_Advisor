@@ -21,6 +21,26 @@ def seed_reference(db: Session):
     db.commit()
 
 
+def update_demo_boards(db: Session) -> int:
+    """Demo AM5 boards seeded before Ryzen 9000 parts existed would wrongly reject them.
+    Only a board whose specs are still exactly the old demo specs is changed (and, like any
+    spec edit, it needs verifying again)."""
+    changed = 0
+    for cat, brand, model, specs, _ in CATALOG:
+        if cat != "motherboard" or specs.get("bios_update_cpu_series") != ["Ryzen 9000"]:
+            continue
+        old = {k: v for k, v in validate_specs(cat, specs).items() if k != "bios_update_cpu_series"}
+        old["supported_cpu_series"] = ["Ryzen 7000"]
+        c = db.scalar(select(m.Component).where(m.Component.category == cat, m.Component.brand == brand, m.Component.model == model))
+        if c and c.specs == old:
+            c.specs = validate_specs(cat, specs)
+            c.verified = False
+            db.add(m.AuditEvent(actor="seed-demo", action="update", entity="component", entity_id=str(c.id),
+                                detail={"fields": ["specs"], "reason": "Ryzen 9000 support"}))
+            changed += 1
+    return changed
+
+
 def seed_demo(db: Session) -> int:
     """DEV ONLY demo catalog: unreviewed specs + placeholder prices. Refuses outside DEMO_MODE."""
     if not settings.demo_mode:
@@ -49,5 +69,6 @@ def seed_demo(db: Session) -> int:
         db.add(m.PriceRecord(component_id=c.id, amount=Decimal(price), source_id=demo.id, recorded_at=now, is_demo=True,
                              created_by="seed-demo"))
         added += 1
+    update_demo_boards(db)
     db.commit()
     return added

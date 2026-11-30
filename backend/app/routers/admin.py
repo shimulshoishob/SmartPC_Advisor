@@ -195,7 +195,7 @@ def list_rules(db: Session = Depends(get_db)):
 @router.post("/compatibility-rules", status_code=201)
 def add_rule(body: RuleIn, db: Session = Depends(get_db), admin=Depends(current_admin)):
     from ..engines.compat import CHECKS
-    known = set(CHECKS) | {"cooler_socket", "cooler_height", "cooler_thermal", "psu_form"}
+    known = set(CHECKS) | {"cooler_socket", "cooler_height", "cooler_radiator", "cooler_thermal", "psu_form"}
     if body.code not in known:
         raise HTTPException(422, "Rule code must map to an implemented check: " + ", ".join(sorted(known)))
     r = m.CompatibilityRule(**body.model_dump())

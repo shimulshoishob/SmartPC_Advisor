@@ -27,13 +27,18 @@ def _digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def import_folder(db: Session, root: Path) -> dict:
+def import_folder(db: Session, root: Path, ids: range | None = None) -> dict:
+    """ids: only import manifest entries whose "id" is in this range (for adding a new batch
+    without bringing back photos an administrator has removed from other components)."""
     entries = json.loads((root / "manifest.json").read_text())
+    if ids is not None:
+        entries = [e for e in entries if e.get("id") in ids]
     skip = _skipped(root)
     components = {f"{c.brand} {c.model}": c for c in db.scalars(select(m.Component))}
     report = {"added": 0, "already_present": 0, "skipped": 0, "problems": []}
     for entry in entries:
-        c = components.get(entry["name"])
+        # downloaders often leave out the catalog's "(reference spec)" suffix
+        c = components.get(entry["name"]) or components.get(f"{entry['name']} (reference spec)")
         if not c:
             report["problems"].append(f"No component named {entry['name']!r}")
             continue

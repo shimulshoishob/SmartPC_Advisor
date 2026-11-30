@@ -18,7 +18,7 @@ function Builder() {
   const budgetText = sp.get("budget") ?? "";
   const budget = Number(budgetText) > 0 ? Number(budgetText) : null;
   const purpose = WORKLOADS.some((w) => w.id === sp.get("purpose")) ? sp.get("purpose")! : "gaming";
-  const catalog = useApi<any>("/api/components?limit=100");
+  const catalog = useApi<any>("/api/components?limit=500");
   const [picking, setPicking] = useState<Slot | null>(null);
   const [advising, setAdvising] = useState(false);
   const [copied, setCopied] = useState(false);

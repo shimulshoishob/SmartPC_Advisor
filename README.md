@@ -11,10 +11,10 @@ The system uses a **rule-based recommendation and scoring approach instead of AI
 
 | | |
 |---|---|
-| Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 92 automated tests passing** |
+| Backend | FastAPI + SQLAlchemy + Alembic, deterministic engines — **working, 101 automated tests passing** |
 | Frontend | Next.js 15 + React 19 + TypeScript + Tailwind — **builds, 10 unit tests passing; core flow verified manually in a browser** |
 | Database | SQLite for local dev, PostgreSQL via `DATABASE_URL` (**PostgreSQL not exercised in this environment**) |
-| Catalog | **Demo only.** ~50 parts with *unreviewed* specs and *placeholder* prices. See "Data honesty" below |
+| Catalog | **Demo only.** 100 parts with *unreviewed* specs and *placeholder* prices. See "Data honesty" below |
 
 ## Quick start
 
@@ -51,7 +51,7 @@ npm run dev                      # http://localhost:3000
 Tests and measurements:
 
 ```bash
-cd backend && PYTHONPATH=. pytest -q          # 92 tests
+cd backend && PYTHONPATH=. pytest -q          # 101 tests
 cd backend && PYTHONPATH=. python scripts/bench.py   # recommendation latency on a 300-part synthetic catalog
 cd frontend && npm test                       # vitest
 cd frontend && npx playwright install chromium && npm run build && npm start & npm run e2e   # needs backend running
@@ -162,7 +162,7 @@ bcrypt password hashing · JWT bearer auth with DB role re-check · all admin ro
 
 `/builder` lets people pick parts one by one. The selection lives in the address (`/builder?cpu=4&motherboard=24&gpu=20`), so it can be bookmarked and shared without an account. Pickers hide parts that do not fit (untick **Compatible only** to see why), conflicts offer a button to the compatible alternatives, and **Smart Advisor** suggests swaps from spec-based estimates.
 
-Three checks (RAM height under an air cooler, M.2 PCIe generation, M.2 lane sharing) need the optional specs `height_mm`, `max_ram_height_mm`, `pcie_gen`, `m2_pcie_gen` and `m2_sharing_note`. The demo catalog does not record them; add them from manufacturer sources through the admin API.
+Three checks (RAM height under an air cooler, M.2 PCIe generation, M.2 lane sharing) need the optional specs `height_mm`, `max_ram_height_mm`, `pcie_gen`, `m2_pcie_gen` and `m2_sharing_note`. The demo catalog records them for only some parts (no cooler has `max_ram_height_mm`); add the rest from manufacturer sources through the admin API. Liquid coolers are checked by radiator size against the case's `max_radiator_mm`.
 
 Card photos are padded to a white square without cropping (`?w=640&fit=square`, add `&format=jpg` for JPEG). They are made on first view; `python -m app.cli make-thumbnails` makes them all in advance.
 
@@ -186,13 +186,13 @@ Leave out the two demo settings for a real catalog. The image has not been built
 
 ## Measured / not measured
 
-* **Measured:** recommendation latency on a 300-part *synthetic* in-memory catalog (`scripts/bench.py`): median 0.05–0.29 s, max 0.57 s on a dev laptop (single process). 92 backend tests pass.
+* **Measured:** recommendation latency on a 300-part *synthetic* in-memory catalog (`scripts/bench.py`): median 0.05–0.29 s, max 0.57 s on a dev laptop (single process). 101 backend tests pass.
 * **Not measured:** initial page load, 50-user concurrency, PostgreSQL behaviour, mobile layout on real devices. Playwright specs exist in `frontend/e2e/` but **were not run** (browsers not installed).
 
 ## Not implemented / remaining
 
 * Admin UI covers dashboard, component images, data-quality list, verify, price entry, scoring weights, rule toggles, audit log. **Component/source/benchmark creation is API-only** (no forms).
-* Bulk import: `cd backend && python -m app.cli import-images ../component_images` adds the photos in that folder (see its `manifest.json` and `skip.txt`); running it again adds nothing twice.
+* Bulk import: `cd backend && python -m app.cli import-images ../component_images` adds the photos in that folder (see its `manifest.json` and `skip.txt`); running it again adds nothing twice. Add a range such as `51-100` to import only those components.
 * Resized copies of photos are made on first view in `backend/uploads/resized/` and can be deleted at any time.
 * SQLite runs in WAL mode: to back it up while the app is running, use `sqlite3 smartpc.db ".backup copy.db"` rather than copying the file.
 * Uploaded images are stored in `backend/uploads/` (ignored by git, set `UPLOAD_DIR` to change); back them up with the database.

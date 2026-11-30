@@ -19,7 +19,7 @@ export default function BuildPage({ params }: { params: Promise<{ id: string }> 
   const { id } = use(params);
   const router = useRouter();
   const { data: b, error: loadError, reload } = useApi<any>(`/api/builds/${id}`);
-  const { data: catalog } = useApi<any>("/api/components?page_size=100");
+  const { data: catalog } = useApi<any>("/api/components?page_size=500");
   const [err, setErr] = useState("");
   const [picker, setPicker] = useState<{ cat: string; list: any[] } | null>(null);
   const [swap, setSwap] = useState<any>(null);
