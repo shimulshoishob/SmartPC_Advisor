@@ -12,8 +12,11 @@ export default {
   theme: {
     extend: {
       colors,
-      fontFamily: { sans: ['-apple-system', 'BlinkMacSystemFont', '"Inter"', '"Segoe UI"', 'system-ui', 'sans-serif'] },
-      borderRadius: { xl2: "20px" },
+      fontFamily: {
+        sans: ["var(--font-sans)", "-apple-system", "BlinkMacSystemFont", '"Segoe UI"', "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      },
+      borderRadius: { xl2: "14px" },
       boxShadow: {
         soft: "0 1px 2px rgb(var(--c-shadow) / .05), 0 6px 20px rgb(var(--c-shadow) / .06)",
         lift: "0 18px 40px rgb(var(--c-shadow) / .16)",

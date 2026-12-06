@@ -36,11 +36,13 @@ type Props = {
   creditLinks?: boolean;
   /** Show thumbnails and a pause button under the photo. */
   gallery?: boolean;
+  /** Product-tile look: a borderless white stage, as on a store page. */
+  tile?: boolean;
 };
 
 /** A component's photo. Several photos change automatically; clicking opens a large preview.
  *  Contains buttons, so do not place it inside a link. */
-export function ComponentImage({ category, brand, name, images, url, className = "h-40", creditLinks = false, gallery = false }: Props) {
+export function ComponentImage({ category, brand, name, images, url, className = "h-40", creditLinks = false, gallery = false, tile = false }: Props) {
   const [failed, setFailed] = useState<string | null>(null);
   const [picked, setPicked] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -85,15 +87,15 @@ export function ComponentImage({ category, brand, name, images, url, className =
   }, [playing, index, count]);
 
   return (
-    <figure ref={ref} className="mb-4">
-      <div className={`group relative overflow-hidden rounded-xl ${photo ? "border border-line/60 bg-white" : "bg-surface"} ${className}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+    <figure ref={ref} className={tile ? "" : "mb-4"}>
+      <div className={`group relative overflow-hidden ${tile ? "rounded-2xl bg-white" : `rounded-xl ${photo ? "border border-line/60 bg-white" : "bg-surface"}`} ${className}`} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
         {photo
           ? <button type="button" className="block h-full w-full cursor-zoom-in" aria-label={`Preview photos of ${name}`} onClick={() => setPreview(true)}>
-              <img key={photo} src={photo} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className="fade-in h-full w-full object-contain p-1.5" />
+              <img key={photo} src={photo} alt={name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(photo)} className={`fade-in h-full w-full object-contain ${tile ? "p-4 mix-blend-multiply transition duration-300 group-hover:scale-105" : "p-1.5"}`} />
               <span aria-hidden className="meta absolute right-2 top-2 rounded-full bg-card/90 px-2.5 py-0.5 opacity-0 shadow-sm group-focus-within:opacity-100 group-hover:opacity-100">Preview</span>
             </button>
           : <>
-            <PartArt category={category} brand={brand} label={`${type} illustration, not a product photo`} />
+            <PartArt category={category} brand={brand} label={`${type} illustration, not a product photo`} className={tile ? "h-full w-full p-6" : "h-full w-full p-2"} />
             <span className="meta absolute bottom-1.5 right-2.5" aria-hidden>Illustration</span>
           </>}
         {count > 1 && <span className="meta pointer-events-none absolute bottom-1.5 right-2.5 rounded-full bg-card/90 px-2 tabular-nums shadow-soft">{index + 1} / {count}</span>}

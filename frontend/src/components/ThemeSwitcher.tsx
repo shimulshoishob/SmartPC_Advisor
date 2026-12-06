@@ -24,15 +24,15 @@ export function ThemeSwitcher() {
   const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
   return (
     <>
-      <div role="group" aria-label="Colour theme" className="hidden items-center gap-0.5 rounded-full border border-line bg-surface/70 p-0.5 sm:flex">
+      <div role="group" aria-label="Colour theme" className="hidden items-center gap-0.5 rounded-lg border border-line bg-surface/70 p-0.5 sm:flex">
         {THEMES.map((t) => (
           <button key={t} type="button" aria-pressed={theme === t} aria-label={`${INFO[t].label} theme`} title={`${INFO[t].label} theme`} onClick={() => choose(t)}
-            className={`grid h-7 w-8 place-items-center rounded-full transition ${theme === t ? "bg-accent text-on-accent shadow-soft" : "text-muted hover:text-accent"}`}>
+            className={`grid h-8 w-9 place-items-center rounded-md transition ${theme === t ? "bg-accent text-on-accent shadow-soft" : "text-muted hover:text-accent"}`}>
             <Icon name={INFO[t].icon} className="h-4 w-4" />
           </button>
         ))}
       </div>
-      <button type="button" className="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface/70 text-accent sm:hidden" aria-label={`${INFO[current].label} theme. Switch to ${INFO[next].label}`} onClick={() => choose(next)}>
+      <button type="button" className="hidden h-9 w-9 place-items-center rounded-lg border border-line bg-surface/70 text-accent max-sm:grid" aria-label={`${INFO[current].label} theme. Switch to ${INFO[next].label}`} onClick={() => choose(next)}>
         <Icon name={INFO[current].icon} className="h-4 w-4" />
       </button>
     </>

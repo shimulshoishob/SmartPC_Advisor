@@ -7,9 +7,9 @@ test("first-time user: budget → purpose → results → build detail → sourc
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("radio", { name: /Gaming/ }).click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Generate My PC Build" }).click();
+  await page.getByRole("button", { name: "Generate my build" }).click();
   await expect(page.getByRole("heading", { name: "Your recommended builds" })).toBeVisible();
-  await page.getByRole("link", { name: "View Full Build" }).first().click();
+  await page.getByRole("link", { name: "View full build" }).first().click();
   await expect(page.getByText(/Price recorded on/).first()).toBeVisible();
   await page.getByText("Why this component?").first().click();
 });
@@ -24,5 +24,5 @@ test("invalid budget is rejected inline", async ({ page }) => {
 test("catalog shows data & references", async ({ page }) => {
   await page.goto("/components");
   await page.getByRole("link").filter({ hasText: "Ryzen" }).first().click();
-  await expect(page.getByRole("heading", { name: /Data & References/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Data & references/i })).toBeVisible();
 });

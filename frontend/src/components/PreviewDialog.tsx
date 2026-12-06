@@ -33,9 +33,9 @@ export function PreviewDialog({ name, slides, thumbs = slides, start, onClose, c
         {children}
         {many && <>
           <div className="mt-3 flex items-center justify-center gap-3 text-sm">
-            <button type="button" className="btn-ghost !px-3 !py-1" onClick={() => step(-1)}>← Previous</button>
+            <button type="button" className="btn-ghost !px-3 !py-1" onClick={() => step(-1)}>Previous</button>
             <button type="button" className="btn-ghost !px-3 !py-1" onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>
-            <button type="button" className="btn-ghost !px-3 !py-1" onClick={() => step(1)}>Next →</button>
+            <button type="button" className="btn-ghost !px-3 !py-1" onClick={() => step(1)}>Next</button>
             <span className="tabular-nums text-muted">{index + 1} / {slides.length}</span>
           </div>
           <div className="mt-3 flex justify-center gap-2 overflow-x-auto pb-1">

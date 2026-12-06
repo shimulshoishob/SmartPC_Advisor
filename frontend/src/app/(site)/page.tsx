@@ -1,94 +1,98 @@
 import Link from "next/link";
-import { PartArt } from "@/components/PartArt";
 import { Icon, type IconName } from "@/components/Icon";
+import { DeskScene } from "@/components/DeskScene";
+import { PartMosaic } from "@/components/PartMosaic";
+import { FeatureFan } from "@/components/FeatureFan";
+import { Reveal, ScrollScale } from "@/components/Reveal";
 
 const STEPS = [
-  ["1", "Set your budget", "Enter an amount in Taka. We tell you honestly if it is not enough."],
-  ["2", "Choose your workload", "Gaming, programming, editing, office or general use."],
-  ["3", "Get a verified build", "Compatible parts, total price, power estimate and a reason for every choice."],
-];
-const PARTS = [
-  ["cpu", "CPU"], ["gpu", "GPU"], ["motherboard", "Motherboard"], ["ram", "RAM"],
-  ["storage", "Storage"], ["psu", "PSU"], ["case", "Case"], ["cooler", "Cooler"],
+  ["Set a budget", "Enter an amount in Taka. If it is too low, you see the shortfall."],
+  ["Choose a purpose", "Gaming, programming, editing, office or general use."],
+  ["Review the build", "Parts, total price, power estimate and the reason for each choice."],
 ];
 const FEATURES: [IconName, string, string][] = [
-  ["wallet", "Build to your budget", "Recommendations never exceed your budget. If it cannot work, we show the shortfall and what drives the cost."],
-  ["shield", "Compatibility you can trust", "Sockets, memory, clearances, connectors and power are checked by the server. Missing data is shown as “not verified”, never assumed fine."],
-  ["tag", "Transparent pricing", "Every price shows when and where it was recorded. Old prices are flagged. We never call a recorded price “live”."],
-  ["chart", "Explained scores", "Workload fit 45%, value 30%, budget use 15%, upgrade potential 10%. Open any build to see how it scored."],
-  ["swap", "Swap and compare", "Replace a part and see price, power, score and compatibility change instantly. Compare up to three builds."],
-  ["share", "Share or print", "Export a PDF report with sources and dates, or share a read-only link that never silently changes."],
+  ["wallet", "Fits your budget", "Builds never exceed it. When it is too low, we show the shortfall and the parts that cost the most."],
+  ["shield", "Checked compatibility", "Sockets, memory, clearances, connectors and power are verified. Missing data is flagged, never assumed fine."],
+  ["tag", "Dated prices", "Each price shows where and when it was recorded, and old prices carry a warning."],
+  ["chart", "Scores you can inspect", "Workload fit, value, budget use and upgrade potential are scored and shown for every build."],
+  ["swap", "Swap parts freely", "Replace a part and watch price, power, score and compatibility update."],
+  ["share", "Share or print", "Export a PDF with sources and dates, or send a read-only link."],
 ];
-const PROMISES: [IconName, string][] = [["shield", "Checked compatibility"], ["tag", "Dated prices"], ["chart", "Explained scores"]];
+const TINTS = ["#0071e3", "#34c759", "#ff9500", "#af52de", "#ff3b30", "#00b8d9"];
 const FAQ = [
-  ["Are the prices live?", "No. Prices are values recorded on the date shown, with their source. We display a warning when a record is old."],
-  ["Which stores do you use?", "Prices come from administrator-reviewed records and permitted imports. We do not scrape retailers against their terms."],
-  ["What does “Not fully verified” mean?", "No conflict was found, but a needed specification (for example GPU length) is missing, so we will not claim compatibility."],
-  ["Do you use AI?", "No. Recommendations come from a deterministic, rule-based engine, so the same inputs and catalog always give the same result."],
+  ["Are the prices live?", "No. Prices are values recorded on the date shown, with their source. Old records show a warning."],
+  ["Which stores do you use?", "Administrator-reviewed records and permitted imports. We do not scrape retailers."],
+  ["What does “Not fully verified” mean?", "No conflict was found, but a needed specification (for example GPU length) is missing, so compatibility is not confirmed."],
+  ["Do you use AI?", "No. A rule-based engine gives the same result for the same inputs and catalog."],
 ];
 
 export default function Home() {
   return (
     <>
-      <section className="relative py-14 text-center sm:py-24">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-72 max-w-3xl rounded-full bg-gradient-to-r from-accent/20 to-accent2/20 blur-3xl" />
-        <p className="eyebrow">Build Smarter. Spend Better.</p>
-        <h1 className="h1 mx-auto mt-6 max-w-3xl sm:!text-7xl">Your Perfect PC <span className="gradient-text">Starts Here.</span></h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-muted">
-          Choose your budget. Tell us what you need. Get a compatible PC build with transparent pricing and expert-backed recommendations.
-        </p>
-        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/build" className="btn-primary !px-7 !py-3 text-base">Build My PC</Link>
-          <Link href="/builder" className="btn-ghost !px-7 !py-3 text-base">Pick Parts Yourself</Link>
-          <Link href="/components" className="btn-ghost !px-7 !py-3 text-base">Explore Components</Link>
+      <section className="mt-4 grid items-center gap-8 overflow-hidden rounded-3xl border border-line/60 bg-surface/70 px-6 py-10 backdrop-blur-sm sm:mt-6 sm:px-10 lg:grid-cols-2 lg:gap-12 lg:py-12">
+        <div className="text-center lg:text-left">
+          <h1 className="rise text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">Build your PC<span className="text-accent">.</span></h1>
+          <p className="rise mx-auto mt-3 max-w-md text-lg text-muted lg:mx-0" style={{ animationDelay: ".12s" }}>Pick a budget. Get compatible parts, dated prices and a score for every choice.</p>
+          <div className="rise mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start" style={{ animationDelay: ".24s" }}>
+            <Link href="/build" className="btn-pill-fill !px-6 !py-2.5 !text-base">Build My PC</Link>
+            <Link href="/builder" className="btn-pill-line !px-6 !py-2.5 !text-base">Pick parts yourself</Link>
+          </div>
         </div>
-        <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
-          {PROMISES.map(([icon, text]) => <li key={text} className="flex items-center gap-2"><Icon name={icon} className="h-4 w-4 text-accent" />{text}</li>)}
-        </ul>
-        <nav className="mx-auto mt-14 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Browse components by type">
-          {PARTS.map(([id, label]) => (
-            <Link key={id} href={`/components?category=${id}`} className="card card-hover group !p-3">
-              <PartArt category={id} className="mx-auto h-20 w-full transition duration-200 group-hover:scale-110" />
-              <span className="mt-1 block text-sm font-medium group-hover:text-accent">{label}</span>
-            </Link>
-          ))}
-        </nav>
+        <ScrollScale className="mx-auto w-full max-w-md lg:max-w-lg"><DeskScene /></ScrollScale>
       </section>
 
-      <section className="py-16">
-        <h2 className="h2 text-center">Three steps. <span className="gradient-text">That’s it.</span></h2>
-        <div className="mt-10 grid gap-5 sm:grid-cols-3">
-          {STEPS.map(([n, t, d]) => (
-            <div key={n} className="card card-hover"><div className="step-dot"><span className="sr-only">Step </span>{n}</div><h3 className="mt-4 text-xl font-semibold">{t}</h3><p className="mt-2 text-muted">{d}</p></div>
-          ))}
-        </div>
+      <section className="section overflow-hidden" aria-labelledby="fan-h">
+        <h2 id="fan-h" className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Every choice, checked.</h2>
+        <p className="mt-2 text-center text-muted">Budget, compatibility, score and power for every build.</p>
+        <Reveal className="mt-6"><FeatureFan /></Reveal>
+        <p className="meta mt-2 text-center">Example build, for illustration.</p>
       </section>
 
-      <section className="py-16">
-        <h2 className="h2 text-center">Why <span className="gradient-text">SmartPC_Advisor?</span></h2>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(([icon, t, d]) => (
-            <div key={t} className="card card-hover"><span className="icon-badge"><Icon name={icon} /></span><h3 className="mt-4 font-semibold">{t}</h3><p className="mt-2 text-sm text-muted">{d}</p></div>
+      <section aria-label="Browse by part" className="mt-1 pb-6 sm:pb-8"><PartMosaic /></section>
+
+      <section className="section" aria-labelledby="steps-h">
+        <h2 id="steps-h" className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Three steps</h2>
+        <Reveal as="ol" className="stagger relative mt-8 grid gap-4 sm:grid-cols-3">
+          {STEPS.map(([t, d], i) => (
+            <li key={t} className="group relative flex flex-col items-center rounded-3xl bg-surface/80 px-6 py-8 text-center shadow-soft ring-1 ring-line/40 transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+              <span className="loop-ring grid h-14 w-14 place-items-center rounded-full bg-accent text-2xl font-semibold text-on-accent shadow-glow" style={{ animationDelay: `${i * .6}s` }}><span className="sr-only">Step </span>{i + 1}</span>
+              <h3 className="mt-4 text-xl font-semibold">{t}</h3>
+              <p className="mt-1.5 text-[15px] text-muted">{d}</p>
+              {i < 2 && <Icon name="arrow" className="absolute -right-3.5 top-1/2 z-10 hidden h-6 w-6 -translate-y-1/2 rounded-full bg-page p-1 text-accent sm:block" />}
+            </li>
           ))}
-        </div>
+        </Reveal>
       </section>
 
-      <section className="py-16">
-        <h2 className="h2 text-center">Questions</h2>
-        <div className="mx-auto mt-8 max-w-2xl space-y-3">
+      <section className="section" aria-labelledby="why-h">
+        <h2 id="why-h" className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Why SmartPC_Advisor</h2>
+        <Reveal className="stagger mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(([icon, t, d], i) => (
+            <div key={t} className="flex flex-col items-center rounded-3xl bg-surface/80 px-6 py-8 text-center shadow-soft ring-1 ring-line/40 transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+              <span className="loop-bob" style={{ color: TINTS[i % TINTS.length], animationDelay: `${i * .45}s` }}><Icon name={icon} className="h-11 w-11" /></span>
+              <h3 className="mt-4 text-lg font-semibold">{t}</h3>
+              <p className="mt-1.5 text-[15px] text-muted">{d}</p>
+            </div>
+          ))}
+        </Reveal>
+      </section>
+
+      <section className="section mx-auto max-w-4xl" aria-labelledby="faq-h">
+        <h2 id="faq-h" className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">Questions</h2>
+        <Reveal className="mt-8 space-y-3">
           {FAQ.map(([q, a]) => (
-            <details key={q} className="card group !px-5 !py-4 open:!border-accent/50">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">{q}<span aria-hidden className="text-xl text-accent transition group-open:rotate-45">+</span></summary>
-              <p className="mt-3 text-muted">{a}</p>
+            <details key={q} className="group rounded-2xl bg-surface/80 px-6 py-4 ring-1 ring-line/40 transition open:bg-card open:shadow-soft open:ring-accent/40">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium [&::-webkit-details-marker]:hidden">{q}<Icon name="plus" className="h-5 w-5 shrink-0 text-accent transition group-open:rotate-45" /></summary>
+              <p className="mt-2 text-muted">{a}</p>
             </details>
           ))}
-        </div>
+        </Reveal>
       </section>
 
-      <section className="rounded-3xl bg-gradient-to-br from-accent to-accent2 px-6 py-12 text-center text-on-accent shadow-lift sm:py-16">
-        <h2 className="h2">Build smarter. Spend better.</h2>
-        <p className="mx-auto mt-3 max-w-md opacity-90">Start with a budget. Leave with a PC you can explain to anyone.</p>
-        <Link href="/build" className="btn mt-7 bg-card !px-7 !py-3 text-base text-ink hover:brightness-105">Start my build</Link>
+      <section className="mb-4 rounded-[28px] bg-surface/80 px-6 py-12 text-center ring-1 ring-line/40 sm:rounded-[36px]">
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Ready to build?</h2>
+        <p className="mt-2 text-lg text-muted">It takes three steps and a budget.</p>
+        <Link href="/build" className="btn-pill-fill mt-6 !px-8 !py-3 !text-base">Build My PC <Icon name="arrow" className="h-5 w-5" /></Link>
       </section>
     </>
   );

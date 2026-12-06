@@ -1,0 +1,178 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hero assembly animation (render source)</title>
+<style>
+  html, body { margin: 0; background: #060a13; }
+  svg { display: block; width: 960px; height: 720px; }
+  text { font-family: "SF Mono", Menlo, Consolas, monospace; }
+</style>
+<svg id="stage" viewBox="0 0 960 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+/* Deterministic scene: renderFrame(t) draws everything for time t (0..3 s). tools/hero/render.mjs calls it once per frame.
+   Timeline (seconds):  0-.35 original PC | .35-1 breaks apart | 1-1.45 parts upgrade | 1.5-2.1 reassembles | 2.1-2.6 upgraded PC | 2.6-2.95 wipes back to the original (seamless loop) */
+const DUR = 3;
+const C = { cyan: "#38bdf8", violet: "#8b5cf6", gold: "#e0b252", body: "#1e2842", edge: "#41547d", light: "#7186b2", deep: "#0a0f1d", metal: "#9aa8c4", pcb: "#13202e" };
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const lerp = (a, b, x) => a + (b - a) * x;
+const R = (x, y, w, h, fill, extra = "", rx = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${extra}/>`;
+
+/* ---------- parts, drawn around (0,0) ---------- */
+function fan(r, level, spin, blades = 9) {
+  const ring = level ? C.cyan : C.light;
+  let s = `<circle r="${r}" fill="${C.deep}" stroke="${level ? C.cyan : C.edge}" stroke-width="${level ? 2.4 : 2}" ${level ? 'filter="url(#glow)"' : ""}/>`;
+  s += `<g transform="rotate(${spin})">`;
+  for (let i = 0; i < blades; i++) s += `<path d="M0 0 Q${r * .5} ${-r * .55} ${r * .86} ${-r * .12} Q${r * .5} ${r * .1} 0 0Z" fill="${level ? "#27344f" : C.edge}" transform="rotate(${(i * 360) / blades})"/>`;
+  s += `</g><circle r="${r * .24}" fill="${level ? C.violet : ring}"/>`;
+  return s;
+}
+function pins(x, y, n, step, w, h, color = C.gold) { let s = ""; for (let i = 0; i < n; i++) s += R(x + i * step, y, w, h, color); return s; }
+
+const PARTS = {
+  case: { w: 360, h: 500, label: "CASE" },
+  mobo: { w: 250, h: 340, label: "MOTHERBOARD" },
+  cpu: { w: 70, h: 70, label: "CPU" },
+  cooler: { w: 110, h: 130, label: "COOLER" },
+  ram: { w: 80, h: 134, label: "RAM" },
+  ssd: { w: 100, h: 30, label: "SSD" },
+  gpu: { w: 290, h: 70, label: "GPU" },
+  psu: { w: 170, h: 64, label: "PSU" },
+};
+
+function caseBack(l) {
+  let s = R(-180, -250, 360, 500, C.deep, `stroke="${C.edge}" stroke-width="3"`, 20) + R(-166, -236, 332, 472, "#080c18", `stroke="#1b2540" stroke-width="2"`, 10);
+  for (let i = 0; i < 3; i++) s += `<circle cx="150" cy="${-120 + i * 120}" r="15" fill="${C.deep}" stroke="${l ? C.cyan : C.edge}" stroke-width="2" ${l ? 'filter="url(#glow)" opacity=".9"' : ""}/>`;
+  if (l) s += R(-176, -210, 5, 420, "url(#rgb)", 'filter="url(#glow)"', 2);
+  else for (let i = 0; i < 9; i++) s += R(-160, -222 + i * 6, 26, 2.5, C.edge, "", 1);
+  return s;
+}
+function caseGlass(l) {
+  return `<path d="M-166 -236 H-40 L-166 80Z" fill="#fff" opacity="${l ? .07 : .04}"/><path d="M20 -236 H80 L-90 236 H-166 V220Z" fill="#fff" opacity="${l ? .05 : .03}"/>` +
+    `<rect x="-166" y="-236" width="332" height="472" rx="10" fill="none" stroke="${l ? C.cyan : C.light}" stroke-opacity="${l ? .55 : .35}" stroke-width="2"/>`;
+}
+function mobo(l) {
+  let s = R(-125, -170, 250, 340, C.pcb, `stroke="${l ? "#1f4a66" : "#23364a"}" stroke-width="2"`, 8);
+  s += `<path d="M-100 160V120H-40M100 -150V-60H60M-110 100H-20V30M20 -30H100V60" fill="none" stroke="${l ? "#1f5b82" : "#1d3042"}" stroke-width="2"/>`;
+  s += R(-120, -165, 50, 125, l ? "#202c47" : "#1f2a41", `stroke="${l ? C.cyan : C.light}" stroke-width="${l ? 1.6 : 1}"`, 3);
+  for (let i = 0; i < 8; i++) s += R(-114, -156 + i * 14, 38, 2.4, l ? C.cyan : C.light, `opacity="${l ? .7 : .5}"`);
+  s += R(-52, -123, 64, 64, "#0b1220", `stroke="${l ? C.cyan : C.edge}" stroke-width="1.6"`, 4) + R(-44, -115, 48, 48, "#05080f", "", 3); // socket
+  for (let i = 0; i < 4; i++) s += R(48 + i * 14, -150, 8, 122, i % 2 ? "#05080f" : "#0c1424", `stroke="${C.edge}"`, 2);
+  s += R(-90, 62, 190, 11, "#04070e", `stroke="${C.edge}"`, 2) + pins(-82, 75, 20, 8, 3, 3);
+  s += R(-60, -6, 96, 17, "#04070e", `stroke="${C.edge}"`, 3);
+  if (l) s += R(-66, -10, 108, 24, "#222f4d", `stroke="${C.cyan}" stroke-width="1.6"`, 4) + R(-60, -3, 96, 3, "url(#rgb)") + R(-60, 5, 96, 3, C.cyan, 'opacity=".5"');
+  s += R(48, 100, 62, 56, l ? "#202c47" : "#1f2a41", `stroke="${l ? C.violet : C.light}" stroke-width="${l ? 1.8 : 1}"`, 5);
+  for (let i = 0; i < 5; i++) s += R(54, 108 + i * 9, 50, 2.2, l ? C.violet : C.light, 'opacity=".6"');
+  s += R(108, -30, 14, 90, "#04070e", `stroke="${C.edge}"`, 2);
+  if (l) s += R(-125, 165, 250, 3, "url(#rgb)", 'filter="url(#glow)"');
+  return s;
+}
+function cpu(l) {
+  let s = R(-34, -34, 68, 68, "#1d5a3e", `stroke="#0e3223" stroke-width="2"`, 5);
+  for (let i = 0; i < 9; i++) s += R(-30 + i * 7, -37, 3, 5, C.gold) + R(-30 + i * 7, 32, 3, 5, C.gold) + R(-37, -30 + i * 7, 5, 3, C.gold) + R(32, -30 + i * 7, 5, 3, C.gold);
+  s += R(-24, -24, 48, 48, l ? "url(#hs1)" : "url(#hs0)", `stroke="${l ? C.cyan : "#6a7790"}" stroke-width="1.4"`, 5);
+  s += l ? `<path d="M-16 8 L-4 -8 L4 2 L16 -12" fill="none" stroke="${C.cyan}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : R(-14, -2, 28, 4, "#6a7790", "", 2);
+  return s;
+}
+function cooler(l, spin) {
+  if (!l) return R(-48, -48, 96, 96, C.body, `stroke="${C.edge}" stroke-width="2.5"`, 12) + `<g transform="translate(0 0)">${fan(36, 0, spin)}</g>` + [[-40, -40], [40, -40], [-40, 40], [40, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${C.light}"/>`).join("");
+  return R(-55, -65, 110, 130, "#141c30", `stroke="${C.cyan}" stroke-width="2.2"`, 14) + `<g transform="translate(0 -32)">${fan(27, 1, spin, 11)}</g><g transform="translate(0 32)">${fan(27, 1, -spin, 11)}</g>` + R(-55, -4, 110, 3, "url(#rgb)", 'filter="url(#glow)"');
+}
+function ram(l) {
+  const xs = l ? [-27, -9, 9, 27] : [-9, 9];
+  return xs.map((x) => {
+    let s = R(x - 7, -67, 14, 134, l ? "#1b2540" : "#5b6785", `stroke="${l ? C.violet : "#7a87a6"}" stroke-width="1.4"`, 2);
+    s += R(x - 5, -45, 10, 26, l ? "#0c1222" : "#3a4560", "", 1) + R(x - 5, -10, 10, 26, l ? "#0c1222" : "#3a4560", "", 1) + R(x - 7, 60, 14, 7, C.gold);
+    if (l) s += R(x - 5, -64, 10, 10, "url(#rgb2)", 'filter="url(#glow)"', 2);
+    return s;
+  }).join("");
+}
+function ssd(l) {
+  let s = R(-50, -12, 100, 24, "#17382b", `stroke="#0e2219" stroke-width="1.5"`, 3) + R(-50, -9, 8, 18, C.gold) + R(-30, -8, 22, 16, "#0b1220", "", 2) + R(2, -8, 22, 16, "#0b1220", "", 2) + R(30, -8, 14, 16, "#0b1220", "", 2);
+  if (l) s = R(-50, -14, 100, 28, "#222f4d", `stroke="${C.cyan}" stroke-width="1.8"`, 4) + R(-44, -9, 88, 3, "url(#rgb)", 'filter="url(#glow)"') + [0, 1, 2, 3, 4, 5, 6].map((i) => R(-44 + i * 13, 0, 8, 9, "#141c30", "", 1)).join("") + R(-56, -9, 8, 18, C.gold);
+  return s;
+}
+function gpu(l, spin) {
+  if (!l) return R(-125, -28, 250, 56, C.body, `stroke="${C.edge}" stroke-width="2"`, 8) + R(-125, -28, 250, 5, C.light, "", 2) + `<g transform="translate(-45 0)">${fan(22, 0, spin, 7)}</g><g transform="translate(45 0)">${fan(22, 0, -spin, 7)}</g>` + R(-136, -34, 7, 72, C.metal, "", 2) + R(-60, 28, 90, 9, C.gold);
+  return R(-140, -32, 280, 64, "#141c30", `stroke="${C.cyan}" stroke-width="2.2"`, 9) + R(-140, -32, 280, 6, "url(#rgb)", 'filter="url(#glow)"', 3) +
+    [-92, 0, 92].map((x, i) => `<g transform="translate(${x} 2)">${fan(24, 1, i % 2 ? -spin : spin, 11)}</g>`).join("") + R(-152, -38, 8, 80, C.metal, "", 2) + R(-60, 32, 100, 10, C.gold) + R(96, -40, 34, 9, "#05080f", `stroke="${C.cyan}"`, 2);
+}
+function psu(l, spin) {
+  let s = R(-85, -32, 170, 64, l ? "#1c2640" : C.body, `stroke="${l ? C.gold : C.edge}" stroke-width="${l ? 2.2 : 2}"`, 7);
+  s += `<g transform="translate(-42 0)"><circle r="26" fill="${C.deep}" stroke="${C.edge}" stroke-width="2"/>${[8, 15, 22].map((r) => `<circle r="${r}" fill="none" stroke="${l ? C.gold : C.light}" stroke-opacity=".6" stroke-width="1.6"/>`).join("")}<path d="M-26 0H26M0 -26V26" stroke="${C.edge}" stroke-width="2"/><circle r="4" fill="${l ? C.gold : C.light}"/></g>`;
+  s += R(0, -22, 70, 6, l ? C.gold : C.light, 'opacity=".55"', 3) + R(0, -8, 52, 4, C.edge, "", 2);
+  s += l ? `<text x="0" y="22" font-size="17" font-weight="700" fill="${C.gold}">850W</text>` : `<text x="0" y="22" font-size="15" fill="${C.light}">550W</text>`;
+  s += R(85, -22, 12, 14, l ? C.gold : C.light, "", 2) + R(85, 0, 12, 14, l ? C.gold : C.light, "", 2);
+  return s;
+}
+const DRAW = { case: caseBack, mobo, cpu, cooler, ram, ssd, gpu, psu };
+
+/* ---------- placement: assembled inside the case, or spread out ---------- */
+const ASM = { case: [480, 360, 1], mobo: [445, 305, 1], cpu: [425, 215, .82], cooler: [425, 215, .78], ram: [532, 215, .78], ssd: [425, 327, .7], gpu: [468, 400, 1], psu: [415, 562, .98] };
+const EXP = { case: [150, 372, .62], mobo: [385, 438, .72], cpu: [335, 150, 1.25], cooler: [505, 150, 1], ram: [670, 150, 1.05], ssd: [830, 150, 1.3], gpu: [700, 398, .8], psu: [715, 572, .95] };
+for (const k in EXP) EXP[k][0] = 480 + (EXP[k][0] - 480) * .9; // keep the spread-out layout compact
+const ORDER = ["case", "mobo", "ssd", "ram", "cpu", "cooler", "gpu", "psu"]; // paint order, back to front
+const STAGGER = { case: 0, mobo: .03, cpu: .0, cooler: .04, ram: .05, ssd: .02, gpu: .06, psu: .08 };
+const JIT = { case: -3, mobo: 2, cpu: 4, cooler: -3, ram: 3, ssd: -4, gpu: 2, psu: -2 };
+
+function partMarkup(id, t, mode, wipe) {
+  // mode: "live" follows the timeline, "orig" forces the original assembled PC
+  const [ax, ay, as] = ASM[id], [ex, ey, es] = EXP[id], d = STAGGER[id], k = ORDER.indexOf(id);
+  let m = 0, u = 0;
+  if (mode === "live") {
+    m = ease(seg(t, .35 + d, .8 + d)) * (1 - ease(seg(t, 1.5 + d, 1.95 + d)));
+    u = ease(seg(t, 1 + k * .04, 1.28 + k * .04));
+  }
+  const fl = m * Math.sin((2 * Math.PI * t) / DUR + k) * 4;
+  const x = lerp(ax, ex, m), y = lerp(ay, ey, m) + fl, s = lerp(as, es, m), rot = Math.sin(m * Math.PI) * JIT[id];
+  const spin = (360 * 2 * t) / DUR, spinSafe = mode === "orig" ? spin : spin;
+  const draw = DRAW[id], tf = `translate(${x} ${y}) rotate(${rot}) scale(${s})`;
+  const body = (lv, op) => (op > 0.001 ? `<g opacity="${op.toFixed(3)}">${id === "case" ? draw(lv) : draw(lv, spinSafe)}</g>` : "");
+  const swapping = mode === "live" && u > 0 && u < 1;
+  let out = `<g transform="${tf}">${body(0, 1 - u)}${body(1, u)}`;
+  if (swapping) { // an expanding ring marks the swap
+    const p = seg(u, 0, 1), w = PARTS[id].w, h = PARTS[id].h;
+    out += `<rect x="${-w / 2 - 6 - p * 14}" y="${-h / 2 - 6 - p * 14}" width="${w + 12 + p * 28}" height="${h + 12 + p * 28}" rx="${14 + p * 10}" fill="none" stroke="${C.cyan}" stroke-width="2" opacity="${(Math.sin(p * Math.PI) * .8).toFixed(3)}"/>`;
+  }
+  out += "</g>";
+  const la = ease(seg(m, .6, 1));
+  const lab = la > 0.01 ? `<text x="${x}" y="${y + (PARTS[id].h * s) / 2 + 24}" text-anchor="middle" font-size="17" letter-spacing="2" fill="${u > .5 ? C.cyan : "#8895b4"}" opacity="${la.toFixed(3)}">${PARTS[id].label}</text>` : "";
+  return { out, lab, glass: id === "case" ? `<g transform="${tf}"><g opacity="${(1 - u).toFixed(3)}">${caseGlass(0)}</g><g opacity="${u.toFixed(3)}">${caseGlass(1)}</g></g>` : "" };
+}
+
+function world(t, mode) {
+  const parts = ORDER.map((id) => partMarkup(id, t, mode));
+  const back = parts[0].out, glass = parts[0].glass;
+  const m = mode === "live" ? ease(seg(t, .35, .8)) * (1 - ease(seg(t, 1.5, 1.95))) : 0;
+  const floor = `<ellipse cx="480" cy="628" rx="${200 - 90 * m}" ry="16" fill="${C.cyan}" opacity="${(.1 * (1 - m)).toFixed(3)}" filter="url(#blur)"/>`;
+  return floor + back + parts.slice(1).map((p) => p.out).join("") + glass + parts.map((p) => p.lab).join("");
+}
+
+const DEFS = `<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1020"/><stop offset="1" stop-color="#05080f"/></linearGradient>
+  <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#38bdf8" stop-opacity=".16"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+  <linearGradient id="rgb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+  <linearGradient id="hs0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d99b3"/><stop offset="1" stop-color="#5d6a86"/></linearGradient>
+  <linearGradient id="hs1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3957"/><stop offset="1" stop-color="#101829"/></linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="blur"><feGaussianBlur stdDeviation="10"/></filter>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1a2540" stroke-width="1" opacity=".55"/></pattern>
+</defs>`;
+
+function renderFrame(t) {
+  const upg = ease(seg(t, 1, 1.28 + .28)); // rough "upgraded" indicator for the halo
+  let content;
+  if (t < 2.6) content = world(t, "live");
+  else {
+    const p = ease(seg(t, 2.6, 2.95)), sweep = 100 + p * 540;
+    // the original is painted over the upgraded PC, revealed from the top down
+    content = `<g>${world(2.2, "live")}</g><g clip-path="url(#wipe)"><rect width="960" height="720" fill="url(#bg)"/>${R(0, 0, 960, 720, "url(#grid)")}<ellipse cx="480" cy="360" rx="420" ry="330" fill="url(#halo)"/>${world(0, "orig")}</g>` + `<clipPath id="wipe"><rect x="0" y="0" width="960" height="${sweep}"/></clipPath>` +
+      (p > 0 && p < 1 ? R(120, sweep - 1.5, 720, 3, C.cyan, 'opacity=".75" filter="url(#glow)"') : "");
+  }
+  const scan = t > 1 && t < 1.5 ? R(80, 90 + seg(t, 1, 1.5) * 540, 800, 2, C.cyan, `opacity="${(Math.sin(seg(t, 1, 1.5) * Math.PI) * .45).toFixed(3)}" filter="url(#glow)"`) : "";
+  document.getElementById("stage").innerHTML = DEFS + `<rect width="960" height="720" fill="url(#bg)"/>${R(0, 0, 960, 720, "url(#grid)")}<ellipse cx="480" cy="360" rx="420" ry="330" fill="url(#halo)" opacity="${(.5 + .5 * upg).toFixed(3)}"/>` + `<g transform="translate(480 360) scale(1.12) translate(-480 -360)">${content}</g>` + scan;
+}
+window.renderFrame = renderFrame; window.DURATION = DUR;
+renderFrame(2.3);
+</script>
